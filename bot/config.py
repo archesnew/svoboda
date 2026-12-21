@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     bot_proxy: str = Field(default="")
     admin_ids_raw: str = Field(default="", alias="ADMIN_IDS")
     brand_name: str = Field(default="SVOBODA")
-    support_username: str = Field(default="@support")
+    support_username: str = Field(default="@svoboda_care")
 
     # VPN / 3X-UI
     vpn_demo_mode: bool = Field(default=True)
@@ -38,20 +38,20 @@ class Settings(BaseSettings):
     xui_limit_ip: int = Field(default=3)
     xui_total_gb: int = Field(default=0)
 
-    # Trial & Referral
+    # Trial & Referral (SVOBODA FRIENDS)
     trial_days: int = Field(default=14)
-    referral_bonus_days: int = Field(default=7)
-    referral_percent: int = Field(default=20)
+    referral_bonus_days: int = Field(default=10)
+    referral_percent: int = Field(default=15)
 
-    # Plans
-    plan_1m_rub: int = Field(default=199)
-    plan_1m_stars: int = Field(default=110)
-    plan_3m_rub: int = Field(default=549)
-    plan_3m_stars: int = Field(default=299)
-    plan_6m_rub: int = Field(default=990)
-    plan_6m_stars: int = Field(default=540)
-    plan_12m_rub: int = Field(default=1790)
-    plan_12m_stars: int = Field(default=990)
+    # Plans (SVOBODA PLUS)
+    plan_1m_rub: int = Field(default=149)
+    plan_1m_stars: int = Field(default=85)
+    plan_3m_rub: int = Field(default=349)
+    plan_3m_stars: int = Field(default=195)
+    plan_6m_rub: int = Field(default=599)
+    plan_6m_stars: int = Field(default=330)
+    plan_12m_rub: int = Field(default=999)
+    plan_12m_stars: int = Field(default=550)
 
     # Payments
     cryptobot_token: str = Field(default="")

@@ -25,7 +25,7 @@ async def notify_referrer(bot: Bot, notice: ReferralRewardNotice | None) -> None
     try:
         await bot.send_message(
             notice.referrer_id,
-            "🎉 <b>Реферальный бонус!</b>\nВам начислено: " + " и ".join(parts) + ".",
+            "<b>SVOBODA FRIENDS</b>\nТы получил " + " и ".join(parts) + ".",
         )
     except Exception:
         pass
@@ -55,15 +55,15 @@ async def cb_activate_trial(
     demo_note = "\n\n🧪 <i>Сейчас включён демо-режим. После подключения VPS здесь будет реальная рабочая ссылка.</i>" if settings.vpn_demo_mode else ""
 
     await callback.message.edit_text(
-        f"🎉 <b>Пробный период на {result.days_added} дней активирован!</b>\n\n"
-        f"Действует до: <code>{expires_str}</code>\n"
-        f"Лимит устройств: <b>{settings.xui_limit_ip or 'без лимита'}</b>\n\n"
-        f"🔗 <b>Ваша ссылка-подписка</b> (нажмите, чтобы скопировать):\n"
+        f"<b>Добро пожаловать в {settings.brand_name}</b>\n\n"
+        f"Твои <b>{result.days_added} дней</b> начались (до <code>{expires_str}</code>).\n"
+        f"Устройства: до <b>{settings.xui_limit_ip or 'без лимита'}</b>\n\n"
+        f"<b>Твоя ссылка-подписка</b> (нажми, чтобы скопировать):\n"
         f"<code>{result.user.vpn_sub_url}</code>"
         f"{demo_note}",
         reply_markup=my_vpn_kb(has_active=True),
     )
-    await callback.answer("Триал активирован!")
+    await callback.answer("Всё готово!")
 
 
 @router.callback_query(F.data == "sub:my")

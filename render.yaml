@@ -12,6 +12,6 @@ services:
       - key: BRAND_NAME
         value: SVOBODA
       - key: SUPPORT_USERNAME
-        value: "@your_support"
+        value: "@svoboda_care"
       - key: VPN_DEMO_MODE
         value: "true"

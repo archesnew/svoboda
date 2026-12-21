@@ -20,8 +20,8 @@ class CoreLogicTest(unittest.IsolatedAsyncioTestCase):
             BOT_TOKEN="test:token",
             VPN_DEMO_MODE=True,
             TRIAL_DAYS=14,
-            REFERRAL_BONUS_DAYS=7,
-            REFERRAL_PERCENT=20,
+            REFERRAL_BONUS_DAYS=10,
+            REFERRAL_PERCENT=15,
             DB_PATH=db_file,
         )
         self.db = Database(db_file)
@@ -58,34 +58,34 @@ class CoreLogicTest(unittest.IsolatedAsyncioTestCase):
         self.assertIsNotNone(res2.referrer_notice)
         assert res2.referrer_notice is not None
         self.assertEqual(res2.referrer_notice.referrer_id, 1001)
-        self.assertEqual(res2.referrer_notice.bonus_days, 7)
+        self.assertEqual(res2.referrer_notice.bonus_days, 10)
 
-        # User 1 should now have +7 bonus days
+        # User 1 should now have +10 bonus days
         u1_after_invite = await self.db.get_user(1001)
         assert u1_after_invite is not None
-        self.assertEqual(u1_after_invite.expires_at - u1_initial_expiry, 7 * 86_400)
-        self.assertEqual(u1_after_invite.bonus_days_earned, 7)
+        self.assertEqual(u1_after_invite.expires_at - u1_initial_expiry, 10 * 86_400)
+        self.assertEqual(u1_after_invite.bonus_days_earned, 10)
 
-        # User 2 buys 1-month plan (199 RUB) -> User 1 gets 20% = 39 RUB on balance
+        # User 2 buys 1-month plan (149 RUB) -> User 1 gets 15% = 22 RUB on balance
         plan_1m = self.settings.plans["1m"]
         pay_res = await self.subs.apply_paid_plan(2002, plan_1m, amount_rub=plan_1m.price_rub)
         assert pay_res.referrer_notice is not None
         self.assertEqual(pay_res.referrer_notice.bonus_days, 0)  # already paid on trial
-        self.assertEqual(pay_res.referrer_notice.bonus_rub, 39)
+        self.assertEqual(pay_res.referrer_notice.bonus_rub, 22)
 
         stats = await self.db.get_referral_stats(1001)
         self.assertEqual(stats["invited"], 1)
         self.assertEqual(stats["activated"], 1)
-        self.assertEqual(stats["bonus_days"], 7)
-        self.assertEqual(stats["balance_rub"], 39)
+        self.assertEqual(stats["bonus_days"], 10)
+        self.assertEqual(stats["balance_rub"], 22)
 
-        # Credit more balance to User 1 and buy 1m plan from referral balance
+        # Credit more balance to User 1 and buy 1m plan (149 RUB) from referral balance
         await self.db.add_referral_commission(1001, 2002, 200)
         bal_res = await self.subs.buy_with_referral_balance(1001, plan_1m)
         self.assertEqual(bal_res.days_added, 30)
         u1_final = await self.db.get_user(1001)
         assert u1_final is not None
-        self.assertEqual(u1_final.balance_rub, 40)
+        self.assertEqual(u1_final.balance_rub, 73)
 
     async def test_promo_codes_and_limits(self) -> None:
         await self.db.upsert_user(3001, "u1", "User 1")

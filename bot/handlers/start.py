@@ -15,20 +15,20 @@ router = Router(name="start")
 
 
 def format_home_text(user: UserRecord, settings: Settings) -> str:
-    demo_badge = "\n🧪 <i>Демо-режим (без подключённого VPS)</i>" if settings.vpn_demo_mode else ""
+    demo_badge = "\n<i>Демо-режим (без подключённого VPS)</i>" if settings.vpn_demo_mode else ""
 
     if user.is_active and user.expires_dt:
         expires_str = user.expires_dt.strftime("%d.%m.%Y %H:%M UTC")
-        status_line = f"🟢 <b>Подписка активна</b> до <code>{expires_str}</code>"
+        status_line = f"● <b>Доступ активен</b> до <code>{expires_str}</code>"
     else:
-        status_line = "🔴 <b>Подписка не активна</b>"
+        status_line = "○ <b>Подписка не активна</b>"
 
     return (
-        f"🛡 <b>{settings.brand_name}</b>{demo_badge}\n\n"
-        f"Быстрый VPN на протоколе <b>VLESS + Reality</b> — работает стабильно и без блокировок.\n\n"
+        f"<b>{settings.brand_name}</b>{demo_badge}\n"
+        f"<i>Интернет — твоё пространство.</i>\n\n"
         f"{status_line}\n"
-        f"💰 Реферальный баланс: <b>{user.balance_rub} ₽</b>\n\n"
-        f"Выберите действие ниже:"
+        f"Баланс FRIENDS: <b>{user.balance_rub} ₽</b>\n\n"
+        f"Выбери действие ниже:"
     )
 
 
@@ -65,9 +65,9 @@ async def cmd_start(
         try:
             await message.bot.send_message(
                 user.referrer_id,
-                f"👋 По вашей ссылке зашёл новый пользователь!\n"
-                f"Как только он активирует триал или оплатит тариф, вам начислятся "
-                f"<b>+{settings.referral_bonus_days} дней</b> VPN и <b>{settings.referral_percent}%</b> с его оплат.",
+                f"По твоей ссылке зашёл новый друг.\n"
+                f"Как только он активирует триал или тариф, ты получишь "
+                f"<b>+{settings.referral_bonus_days} дней</b> и <b>{settings.referral_percent}%</b> с его покупок.",
             )
         except Exception:
             pass

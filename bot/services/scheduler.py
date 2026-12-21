@@ -26,20 +26,20 @@ async def run_expiry_reminders_once(
         expires_str = user.expires_dt.strftime("%d.%m.%Y %H:%M UTC") if user.expires_dt else "—"
         if kind == "3d":
             text = (
-                f"⏳ <b>Подписка {settings.brand_name} заканчивается через 3 дня</b>\n\n"
-                f"Дата окончания: <code>{expires_str}</code>\n"
-                "Продлите заранее, чтобы VPN не отключился в неподходящий момент."
+                f"<b>У тебя осталось 3 дня в {settings.brand_name}</b>\n\n"
+                f"Доступ действует до <code>{expires_str}</code>.\n"
+                "Продли заранее — оставшиеся дни сохранятся."
             )
         elif kind == "1d":
             text = (
-                f"⚠️ <b>Осталось меньше суток до окончания {settings.brand_name}</b>\n\n"
-                f"Дата окончания: <code>{expires_str}</code>\n"
-                "Нажмите кнопку ниже, чтобы продлить доступ."
+                f"<b>У тебя осталось меньше суток в {settings.brand_name}</b>\n\n"
+                f"Доступ действует до <code>{expires_str}</code>.\n"
+                "Нажми кнопку ниже, чтобы оставаться на связи."
             )
         else:
             text = (
-                f"🔴 <b>Подписка {settings.brand_name} истекла</b>\n\n"
-                "Доступ к VPN приостановлен. Выберите тариф, чтобы сразу восстановить подключение."
+                f"<b>Подписка {settings.brand_name} закончилась. Продолжим?</b>\n\n"
+                "Выбери удобный тариф — доступ восстановится сразу."
             )
 
         try:

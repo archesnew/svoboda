@@ -1,0 +1,2378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#080B10" />
+  <title>SVOBODA VPN — Интернет — твоё пространство.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #080B10;
+      --bg-night: #10151D;
+      --bg-slate: #19212D;
+      --blue-freedom: #387BFF;
+      --blue-deep: #245BFF;
+      --sky-open: #83C9FF;
+      --sky-light: #A0DCFF;
+      --text-cloud: #F3F6FA;
+      --text-mist: #8C99AA;
+      --fresh: #55DDA8;
+      --sunset: #FF9955;
+      --glass-bg: rgba(255, 255, 255, 0.045);
+      --glass-bg-hover: rgba(255, 255, 255, 0.075);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --glass-border-strong: rgba(131, 201, 255, 0.34);
+      --brand-grad: linear-gradient(135deg, #245BFF 0%, #428BFF 52%, #83C9FF 100%);
+      --friends-grad: linear-gradient(135deg, #16378F 0%, #245BFF 46%, #4CA3FF 100%);
+      --radius-xl: 24px;
+      --radius-lg: 20px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: #04060A;
+      color: var(--text-cloud);
+      font-family: 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display, .num {
+      font-family: 'Manrope', sans-serif;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--sky-open);
+      outline-offset: 2px;
+    }
+
+    /* === Desktop Stage & Demo Toolbar === */
+    .stage {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 28px;
+      background:
+        radial-gradient(600px 400px at 50% 0%, rgba(56, 123, 255, 0.14), transparent 70%),
+        #04060A;
+      gap: 14px;
+    }
+
+    .demo-bar {
+      width: 100%;
+      max-width: 410px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: rgba(16, 21, 29, 0.88);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      backdrop-filter: blur(18px);
+      font-size: 12px;
+    }
+
+    .demo-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .demo-pill {
+      padding: 6px 10px;
+      border-radius: 10px;
+      color: var(--text-mist);
+      font-family: 'Manrope', sans-serif;
+      font-weight: 600;
+      font-size: 12px;
+      transition: background 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .demo-pill.active {
+      background: rgba(56, 123, 255, 0.22);
+      color: var(--sky-light);
+      box-shadow: inset 0 0 0 1px rgba(131, 201, 255, 0.3);
+    }
+
+    .mood-select {
+      background: var(--bg-slate);
+      color: var(--text-cloud);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 5px 8px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* === Phone Shell (Desktop) -> Fullscreen (Mobile) === */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      height: 820px;
+      max-height: calc(100vh - 90px);
+      background: var(--bg-deep);
+      border-radius: 36px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow:
+        0 30px 90px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(131, 201, 255, 0.06);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (max-width: 500px) {
+      .stage {
+        padding: 0;
+        gap: 0;
+        background: var(--bg-deep);
+      }
+      .demo-bar {
+        max-width: 100%;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        border-top: none;
+        padding: 8px 12px;
+      }
+      .app-shell {
+        max-width: 100%;
+        height: calc(100dvh - 48px);
+        max-height: none;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+    }
+
+    /* === Telegram Mini App Top Bar === */
+    .tg-bar {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px 8px;
+      font-size: 13px;
+      color: var(--text-mist);
+      background: linear-gradient(180deg, rgba(8, 11, 16, 0.92) 0%, rgba(8, 11, 16, 0) 100%);
+    }
+
+    .tg-bar-title {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: var(--text-cloud);
+    }
+
+    .tg-bar-btn {
+      font-size: 13px;
+      color: var(--sky-open);
+      font-weight: 500;
+      padding: 4px 6px;
+      border-radius: 8px;
+      transition: opacity 150ms;
+    }
+    .tg-bar-btn:active { opacity: 0.6; }
+
+    /* === Screen Viewport === */
+    .viewport {
+      position: relative;
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .viewport::-webkit-scrollbar { display: none; }
+
+    .screen {
+      display: none;
+      min-height: 100%;
+      padding: 4px 18px calc(106px + var(--safe-bottom));
+      animation: screenIn 220ms var(--ease-out) both;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .screen.full-bleed {
+      padding-bottom: calc(28px + var(--safe-bottom));
+    }
+
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* === Reusable Surfaces === */
+    .glass {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-radius: var(--radius-lg);
+    }
+
+    .pressable {
+      transition: transform 150ms var(--ease-out), background 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+    .pressable:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 54px;
+      padding: 15px 20px;
+      border-radius: var(--radius-md);
+      background: var(--brand-grad);
+      color: #FFFFFF;
+      font-family: 'Manrope', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 12px 30px rgba(56, 123, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 150ms var(--ease-out), box-shadow 200ms var(--ease-out), filter 180ms;
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-secondary {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border);
+      color: var(--text-cloud);
+      font-family: 'Manrope', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 150ms var(--ease-out), background 180ms;
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.09); }
+    .btn-secondary:active { transform: scale(0.97); }
+
+    /* === Brand Header inside Home === */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-wordmark {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.14em;
+      color: var(--text-cloud);
+    }
+
+    .brand-plus-sup {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--sky-open);
+      background: rgba(131, 201, 255, 0.14);
+      border: 1px solid rgba(131, 201, 255, 0.25);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-cloud);
+      transition: transform 150ms var(--ease-out), background 180ms;
+    }
+    .icon-btn:active { transform: scale(0.94); }
+
+    .notif-dot {
+      position: absolute;
+      top: 8px;
+      right: 9px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--sky-open);
+      box-shadow: 0 0 8px var(--sky-open);
+    }
+
+    /* === SVOBODA HORIZON HERO === */
+    .horizon-hero {
+      position: relative;
+      border-radius: 26px;
+      overflow: hidden;
+      padding: 26px 20px 28px;
+      margin-bottom: 14px;
+      background: #0A0F18;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+      isolation: isolate;
+    }
+
+    .horizon-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .horizon-flash {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 60%, rgba(160, 220, 255, 0.85), rgba(56, 123, 255, 0.2) 55%, transparent 75%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .horizon-flash.trigger {
+      animation: flashWave 900ms var(--ease-out);
+    }
+
+    @keyframes flashWave {
+      0% { opacity: 0; transform: scale(0.75); }
+      25% { opacity: 0.9; transform: scale(1.06); }
+      100% { opacity: 0; transform: scale(1.25); }
+    }
+
+    .horizon-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .floating-symbol {
+      width: 62px;
+      height: 62px;
+      margin-bottom: 14px;
+      filter: drop-shadow(0 10px 26px rgba(56, 123, 255, 0.45));
+      animation: floatSymbol 5.2s ease-in-out infinite;
+    }
+
+    @keyframes floatSymbol {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(8, 11, 16, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      font-family: 'Manrope', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-cloud);
+      margin-bottom: 10px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--fresh);
+      box-shadow: 0 0 10px var(--fresh);
+    }
+
+    .status-dot.expiring { background: var(--sunset); box-shadow: 0 0 10px var(--sunset); }
+    .status-dot.expired { background: var(--text-mist); box-shadow: none; }
+
+    .horizon-days {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 800;
+      font-size: 38px;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--text-cloud);
+      margin-bottom: 4px;
+    }
+
+    .horizon-sub {
+      font-size: 13px;
+      color: rgba(243, 246, 250, 0.72);
+    }
+
+    /* === Home Cards === */
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .server-card {
+      width: 100%;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+    }
+
+    .server-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .flag-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Manrope', sans-serif;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--sky-open);
+      letter-spacing: 0.04em;
+    }
+
+    .card-title {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--text-cloud);
+    }
+
+    .card-meta {
+      font-size: 13px;
+      color: var(--text-mist);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mini-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+      text-align: left;
+    }
+
+    .mini-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(131, 201, 255, 0.1);
+      color: var(--sky-open);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-value {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--text-cloud);
+      line-height: 1.2;
+    }
+
+    .share-banner {
+      width: 100%;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      background:
+        radial-gradient(220px 120px at 95% 0%, rgba(131, 201, 255, 0.18), transparent 70%),
+        var(--glass-bg);
+    }
+
+    /* === Welcome Screen === */
+    .welcome-wrap {
+      min-height: calc(100% - 8px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      padding-top: 6px;
+    }
+
+    .welcome-hero {
+      position: relative;
+      border-radius: 26px;
+      overflow: hidden;
+      padding: 36px 20px 30px;
+      text-align: center;
+      background: #0A0F18;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .welcome-wordmark {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 0.34em;
+      padding-left: 0.34em;
+      color: var(--text-cloud);
+      margin-top: 8px;
+    }
+
+    .welcome-headline {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 800;
+      font-size: 32px;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .welcome-copy {
+      color: var(--text-mist);
+      font-size: 15px;
+      margin-bottom: 16px;
+    }
+
+    .trial-card {
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .trial-card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .trial-days-label {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+    }
+
+    .trial-free-badge {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--fresh);
+      background: rgba(85, 221, 168, 0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 14px;
+      color: rgba(243, 246, 250, 0.88);
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .legal-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-mist);
+      margin-top: 10px;
+    }
+
+    /* === Activated Screen === */
+    .activated-wrap {
+      min-height: 580px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 16px;
+      padding: 20px 6px;
+    }
+
+    .success-orb {
+      width: 82px;
+      height: 82px;
+      border-radius: 26px;
+      background: var(--brand-grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 18px 46px rgba(56, 123, 255, 0.45);
+      animation: popIn 480ms var(--ease-spring) both;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.7); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* === Tariffs (SVOBODA PLUS) === */
+    .page-title {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 800;
+      font-size: 28px;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .page-sub {
+      color: var(--text-mist);
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    .plan-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .plan-card {
+      position: relative;
+      width: 100%;
+      padding: 16px 18px;
+      text-align: left;
+      border-radius: var(--radius-lg);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      transition: border-color 220ms var(--ease-out), background 220ms var(--ease-out), box-shadow 220ms var(--ease-out), transform 150ms var(--ease-out);
+    }
+
+    .plan-card.selected {
+      background: linear-gradient(135deg, rgba(36, 91, 255, 0.16) 0%, rgba(131, 201, 255, 0.08) 100%);
+      border-color: rgba(131, 201, 255, 0.65);
+      box-shadow: 0 0 0 1px rgba(131, 201, 255, 0.25), 0 12px 30px rgba(36, 91, 255, 0.18);
+    }
+
+    .plan-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .plan-radio-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .radio-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: border-color 180ms;
+    }
+
+    .plan-card.selected .radio-dot {
+      border-color: var(--sky-open);
+    }
+
+    .radio-dot::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--sky-open);
+      transform: scale(0);
+      transition: transform 200ms var(--ease-spring);
+    }
+
+    .plan-card.selected .radio-dot::after {
+      transform: scale(1);
+    }
+
+    .plan-name {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .discount-tag {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--sky-light);
+      background: rgba(56, 123, 255, 0.22);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .plan-bottom {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-left: 32px;
+    }
+
+    .plan-price {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+    }
+
+    .plan-per-month {
+      font-size: 13px;
+      color: var(--text-mist);
+    }
+
+    .best-pill {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 800;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: #080B10;
+      background: var(--sky-open);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .row-link {
+      width: 100%;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .row-link-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .keep-days-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 13px;
+      color: var(--sky-open);
+      margin: 12px 0 14px;
+    }
+
+    /* === Friends (SVOBODA FRIENDS) === */
+    .friends-card {
+      position: relative;
+      border-radius: 24px;
+      padding: 20px;
+      background: var(--friends-grad);
+      box-shadow: 0 18px 42px rgba(36, 91, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .friends-card::before {
+      content: '';
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      right: -70px;
+      top: -90px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(160, 220, 255, 0.38), transparent 68%);
+      pointer-events: none;
+    }
+
+    .friends-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    .friends-badge {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .balance-label {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 4px;
+    }
+
+    .balance-value {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 800;
+      font-size: 36px;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      margin-bottom: 6px;
+    }
+
+    .balance-pending {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.82);
+      margin-bottom: 18px;
+    }
+
+    .friends-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      position: relative;
+    }
+
+    .friends-btn {
+      padding: 11px 14px;
+      border-radius: 13px;
+      font-family: 'Manrope', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #FFFFFF;
+      backdrop-filter: blur(10px);
+      transition: transform 150ms var(--ease-out), background 180ms;
+    }
+    .friends-btn.solid {
+      background: #FFFFFF;
+      color: #0D1E4D;
+      border-color: transparent;
+    }
+    .friends-btn:active { transform: scale(0.97); }
+
+    .stat-card {
+      padding: 6px 16px;
+      margin-bottom: 14px;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 14px;
+    }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-label { color: var(--text-mist); }
+    .stat-val { font-family: 'Manrope', sans-serif; font-weight: 700; color: var(--text-cloud); }
+
+    .copy-link-btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: 'Manrope', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--sky-open);
+      border-radius: 12px;
+    }
+
+    /* === Profile === */
+    .profile-card {
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: var(--brand-grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Manrope', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .profile-name {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .profile-handle {
+      font-size: 13px;
+      color: var(--text-mist);
+    }
+
+    .id-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--sky-open);
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: rgba(131, 201, 255, 0.1);
+    }
+
+    .sub-status-card {
+      padding: 18px;
+      margin-bottom: 18px;
+      background:
+        radial-gradient(240px 140px at 100% 0%, rgba(56, 123, 255, 0.22), transparent 70%),
+        var(--glass-bg);
+    }
+
+    .section-label {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-mist);
+      margin: 16px 4px 8px;
+    }
+
+    .menu-group {
+      overflow: hidden;
+    }
+
+    .menu-item {
+      width: 100%;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 14px;
+      transition: background 150ms;
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item:active { background: rgba(255, 255, 255, 0.05); }
+
+    .menu-item-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-mist);
+      font-size: 13px;
+    }
+
+    .profile-footer {
+      text-align: center;
+      padding: 22px 0 4px;
+      color: var(--text-mist);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    /* === Floating Bottom Navigation === */
+    .bottom-nav-wrap {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: calc(14px + var(--safe-bottom));
+      z-index: 30;
+      transition: transform 260ms var(--ease-out), opacity 220ms;
+    }
+
+    .bottom-nav-wrap.hidden {
+      transform: translateY(110px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 7px 6px;
+      border-radius: 22px;
+      background: rgba(16, 21, 29, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 7px 4px;
+      border-radius: 16px;
+      color: var(--text-mist);
+      font-family: 'Manrope', sans-serif;
+      font-weight: 600;
+      font-size: 11px;
+      transition: color 180ms, background 180ms, transform 150ms;
+    }
+
+    .nav-item.active {
+      color: var(--sky-light);
+      background: rgba(56, 123, 255, 0.16);
+    }
+    .nav-item:active { transform: scale(0.94); }
+
+    /* === Bottom Sheet Modal === */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: rgba(4, 6, 10, 0.68);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out);
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet {
+      width: 100%;
+      max-height: 84%;
+      overflow-y: auto;
+      background: #101620;
+      border-top: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 26px 26px 0 0;
+      padding: 12px 20px calc(24px + var(--safe-bottom));
+      transform: translateY(100%);
+      transition: transform 280ms var(--ease-out);
+    }
+
+    .sheet-backdrop.open .sheet {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      margin: 0 auto 16px;
+    }
+
+    .sheet-title {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+
+    .sheet-sub {
+      font-size: 13px;
+      color: var(--text-mist);
+      margin-bottom: 16px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--bg-deep);
+      border: 1px solid var(--glass-border);
+      color: var(--text-cloud);
+      font-family: 'Manrope', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .code-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg-deep);
+      border: 1px solid var(--glass-border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--sky-open);
+      word-break: break-all;
+      margin-bottom: 12px;
+    }
+
+    .qr-wrap {
+      width: 168px;
+      height: 168px;
+      margin: 4px auto 14px;
+      padding: 12px;
+      border-radius: 20px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .invite-preview {
+      padding: 16px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #0D1930 0%, #090E16 100%);
+      border: 1px solid rgba(131, 201, 255, 0.22);
+      margin-bottom: 14px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: rgba(243, 246, 250, 0.9);
+    }
+
+    /* === Toast === */
+    .toast {
+      position: absolute;
+      top: 52px;
+      left: 18px;
+      right: 18px;
+      z-index: 60;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(16, 22, 32, 0.96);
+      border: 1px solid rgba(131, 201, 255, 0.35);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      font-family: 'Manrope', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-cloud);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(-16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 220ms var(--ease-out), opacity 220ms;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <!-- Demo Mode Switcher -->
+    <div class="demo-bar" role="region" aria-label="Демо-режим прототипа">
+      <div class="demo-group">
+        <button class="demo-pill" id="modeNewBtn" onclick="setDemoMode('new')">Новый</button>
+        <button class="demo-pill active" id="modeRegularBtn" onclick="setDemoMode('regular')">Постоянный</button>
+      </div>
+      <div class="demo-group">
+        <select class="mood-select" id="horizonMoodSelect" aria-label="Состояние горизонта" onchange="setHorizonState(this.value)">
+          <option value="plus">Горизонт: PLUS</option>
+          <option value="trial">Горизонт: Триал</option>
+          <option value="new">Горизонт: Рассвет</option>
+          <option value="expiring">Горизонт: &lt; 3 дней</option>
+          <option value="expired">Горизонт: Истекла</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Telegram Mini App Frame -->
+    <main class="app-shell">
+      <div class="tg-bar">
+        <button class="tg-bar-btn" onclick="showToast('В Telegram эта кнопка закрывает Mini App')">Закрыть</button>
+        <span class="tg-bar-title">SVOBODA VPN</span>
+        <button class="tg-bar-btn" onclick="openSheet('about')">•••</button>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite">
+        <span id="toastIcon"></span>
+        <span id="toastText"></span>
+      </div>
+
+      <div class="viewport" id="viewport">
+        <!-- 1. WELCOME SCREEN -->
+        <section class="screen full-bleed" id="screen-welcome">
+          <div class="welcome-wrap">
+            <div class="welcome-hero">
+              <canvas class="horizon-canvas" id="welcomeCanvas"></canvas>
+              <div class="horizon-content">
+                <div class="floating-symbol" id="welcomeLogo"></div>
+                <div class="welcome-wordmark">SVOBODA</div>
+              </div>
+            </div>
+
+            <div>
+              <h1 class="welcome-headline">Интернет —<br />твоё пространство.</h1>
+              <p class="welcome-copy">Попробуй SVOBODA бесплатно. Без карты и автоматических списаний.</p>
+
+              <div class="glass trial-card">
+                <div class="trial-card-head">
+                  <span class="trial-days-label num">14 дней</span>
+                  <span class="trial-free-badge">Бесплатно</span>
+                </div>
+                <ul class="check-list">
+                  <li>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55DDA8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>До 3 устройств одновременно</span>
+                  </li>
+                  <li>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55DDA8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Все доступные страны</span>
+                  </li>
+                  <li>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55DDA8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Живая поддержка SVOBODA CARE</span>
+                  </li>
+                </ul>
+              </div>
+
+              <button class="btn-primary" onclick="activateTrial()">
+                <span>Попробовать бесплатно</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+              <p class="legal-note">Нажимая кнопку, ты принимаешь условия и политику сервиса</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. TRIAL ACTIVATED SCREEN -->
+        <section class="screen full-bleed" id="screen-activated">
+          <div class="activated-wrap">
+            <div class="success-orb">
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <h1 class="welcome-headline" style="margin-bottom:4px;">Добро пожаловать<br />в SVOBODA</h1>
+            <p class="welcome-copy" style="max-width:260px;">Твои 14 дней начались.<br />Давай настроим VPN за пару минут.</p>
+            <button class="btn-primary" style="max-width:290px;" onclick="finishOnboarding()">
+              <span>Продолжить</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- 3. HOME SCREEN -->
+        <section class="screen active" id="screen-home">
+          <div class="app-header">
+            <div class="brand-lockup">
+              <div id="headerLogo" style="width:28px;height:28px;"></div>
+              <span class="brand-wordmark">SVOBODA</span>
+              <span class="brand-plus-sup" id="headerTierBadge">PLUS</span>
+            </div>
+            <div class="header-actions">
+              <button class="icon-btn" aria-label="Уведомления" onclick="openSheet('notifications')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span class="notif-dot" id="notifDot"></span>
+              </button>
+              <button class="icon-btn" aria-label="Профиль" onclick="goTab('profile')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- SVOBODA Horizon -->
+          <div class="horizon-hero" id="horizonHero">
+            <canvas class="horizon-canvas" id="homeCanvas"></canvas>
+            <div class="horizon-flash" id="horizonFlash"></div>
+            <div class="horizon-content">
+              <div class="floating-symbol" id="homeLogo"></div>
+              <div class="status-pill">
+                <span class="status-dot" id="homeStatusDot"></span>
+                <span id="homeStatusText">Доступ активен</span>
+              </div>
+              <div class="horizon-days num" id="homeDaysValue">47 дней</div>
+              <div class="horizon-sub" id="homeDaysSub">SVOBODA PLUS активен</div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <button class="btn-primary" onclick="openSheet('setup')">
+              <span>Настроить VPN</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+            </button>
+
+            <button class="glass pressable server-card" onclick="openSheet('countries')">
+              <div class="server-left">
+                <div class="flag-badge" id="homeCountryCode">NL</div>
+                <div>
+                  <div class="card-title" id="homeCountryName">Нидерланды</div>
+                  <div class="card-meta" id="homeCountryCity">Амстердам · 34 мс</div>
+                </div>
+              </div>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8C99AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+
+            <div class="grid-2">
+              <button class="glass pressable mini-card" onclick="openSheet('devices')">
+                <div class="mini-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                </div>
+                <div>
+                  <div class="mini-value num" id="homeDevicesCount">2 из 3</div>
+                  <div class="card-meta">Устройства</div>
+                </div>
+              </button>
+
+              <button class="glass pressable mini-card" onclick="goTab('tariffs')">
+                <div class="mini-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </div>
+                <div>
+                  <div class="mini-value">Продлить</div>
+                  <div class="card-meta">SVOBODA PLUS</div>
+                </div>
+              </button>
+            </div>
+
+            <button class="glass pressable share-banner" onclick="goTab('friends')">
+              <div>
+                <div class="card-title" style="margin-bottom:3px;">Поделись свободой</div>
+                <div class="card-meta num">+10 дней и 15% с покупок друзей</div>
+              </div>
+              <div class="mini-icon" style="border-radius:12px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- 4. TARIFFS (SVOBODA PLUS) -->
+        <section class="screen" id="screen-tariffs">
+          <div class="brand-lockup" style="margin-bottom:14px;">
+            <div id="plusLogo" style="width:24px;height:24px;"></div>
+            <span class="brand-wordmark" style="font-size:14px;">SVOBODA</span>
+            <span class="brand-plus-sup">PLUS</span>
+          </div>
+          <h1 class="page-title">Оставайся<br />на связи.</h1>
+          <p class="page-sub">Выбери удобный срок подписки</p>
+
+          <div class="plan-list" id="planList"></div>
+
+          <button class="glass pressable row-link" onclick="openSheet('promo')">
+            <span class="row-link-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#83C9FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+              <span>Ввести промокод</span>
+            </span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8C99AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <div class="keep-days-note">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+            <span>Оставшиеся дни сохранятся</span>
+          </div>
+
+          <button class="btn-primary" id="buyPlusBtn" onclick="openSheet('checkout')">
+            <span>Получить PLUS</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </section>
+
+        <!-- 5. FRIENDS (SVOBODA FRIENDS) -->
+        <section class="screen" id="screen-friends">
+          <h1 class="page-title">Поделись<br />свободой.</h1>
+          <p class="page-sub">Приглашай друзей и зарабатывай.</p>
+
+          <div class="friends-card">
+            <div class="friends-card-top">
+              <span class="friends-badge">SVOBODA FRIENDS</span>
+              <div id="friendsLogo" style="width:24px;height:24px;opacity:0.92;"></div>
+            </div>
+            <div class="balance-label">Твой баланс</div>
+            <div class="balance-value num" id="friendsBalance">1 284,50 ₽</div>
+            <div class="balance-pending num" id="friendsPending">+248,75 ₽ на проверке</div>
+            <div class="friends-actions">
+              <button class="friends-btn solid" onclick="openSheet('withdraw')">Вывести</button>
+              <button class="friends-btn" onclick="openSheet('partnerHistory')">История</button>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div class="glass mini-card" style="gap:8px;">
+              <div class="mini-value num" style="color:var(--sky-open);">+10 дней</div>
+              <div class="card-meta">За каждого друга</div>
+            </div>
+            <div class="glass mini-card" style="gap:8px;">
+              <div class="mini-value num" style="color:var(--fresh);">15%</div>
+              <div class="card-meta">С каждой покупки</div>
+            </div>
+          </div>
+
+          <div class="section-label" style="margin-top:4px;">Статистика</div>
+          <div class="glass stat-card">
+            <div class="stat-row"><span class="stat-label">Приглашено</span><span class="stat-val num" id="statInvited">38</span></div>
+            <div class="stat-row"><span class="stat-label">Совершили покупку</span><span class="stat-val num" id="statBought">12</span></div>
+            <div class="stat-row"><span class="stat-label">Получено дней</span><span class="stat-val num" id="statDays">+380</span></div>
+            <div class="stat-row"><span class="stat-label">Всего заработано</span><span class="stat-val num" id="statEarned">3 284 ₽</span></div>
+          </div>
+
+          <button class="btn-primary" onclick="openSheet('invite')">
+            <span>Пригласить друзей</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+          </button>
+
+          <button class="copy-link-btn pressable" id="copyRefBtn" onclick="copyText('https://t.me/svoboda_vpn_bot?start=ref_104829', this, 'Ссылка скопирована')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Скопировать свою ссылку</span>
+          </button>
+        </section>
+
+        <!-- 6. PROFILE (SVOBODA PROFILE) -->
+        <section class="screen" id="screen-profile">
+          <div class="app-header" style="margin-bottom:14px;">
+            <h1 class="page-title" style="margin:0;">Профиль</h1>
+            <button class="icon-btn" aria-label="Настройки" onclick="openSheet('about')">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+          </div>
+
+          <div class="glass profile-card">
+            <div class="avatar" id="profileAvatar">А</div>
+            <div>
+              <div class="profile-name" id="profileName">Александр</div>
+              <div class="profile-handle" id="profileHandle">@alexander</div>
+              <button class="id-chip pressable num" onclick="copyText('104829', this, 'ID скопирован')">
+                <span>ID: 104829</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="glass sub-status-card">
+            <div class="brand-lockup" style="justify-content:space-between;margin-bottom:12px;">
+              <div class="brand-lockup">
+                <div id="profileLogo" style="width:22px;height:22px;"></div>
+                <span class="brand-wordmark" style="font-size:13px;" id="profilePlanTitle">SVOBODA PLUS</span>
+              </div>
+              <span class="status-dot" id="profileStatusDot"></span>
+            </div>
+            <div class="horizon-days num" style="font-size:30px;" id="profileDaysLeft">47 дней</div>
+            <div class="card-meta" style="margin-bottom:14px;" id="profileDaysSub">Осталось до окончания</div>
+            <button class="btn-secondary" onclick="goTab('tariffs')">
+              <span>Управлять подпиской</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </div>
+
+          <div class="section-label">Аккаунт</div>
+          <div class="glass menu-group">
+            <button class="menu-item" onclick="openSheet('devices')">
+              <span class="row-link-left">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#83C9FF" stroke-width="1.9"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                <span>Устройства</span>
+              </span>
+              <span class="menu-item-right num"><span id="profileDevices">2/3</span> ›</span>
+            </button>
+            <button class="menu-item" onclick="openSheet('paymentsHistory')">
+              <span class="row-link-left">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#83C9FF" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                <span>История оплат</span>
+              </span>
+              <span class="menu-item-right">›</span>
+            </button>
+            <button class="menu-item" onclick="openSheet('promo')">
+              <span class="row-link-left">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#83C9FF" stroke-width="1.9"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                <span>Промокод</span>
+              </span>
+              <span class="menu-item-right">›</span>
+            </button>
+            <button class="menu-item" onclick="openSheet('gift')">
+              <span class="row-link-left">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#83C9FF" stroke-width="1.9"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+                <span>Подарить подписку</span>
+              </span>
+              <span class="menu-item-right">›</span>
+            </button>
+          </div>
+
+          <div class="section-label">Помощь</div>
+          <div class="glass menu-group">
+            <button class="menu-item" onclick="showToast('Открываем чат SVOBODA CARE (@svoboda_care)')">
+              <span class="row-link-left">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#83C9FF" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>Написать в поддержку</span>
+              </span>
+              <span class="menu-item-right">›</span>
+            </button>
+            <button class="menu-item" onclick="openSheet('setup')">
+              <span class="row-link-left">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#83C9FF" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span>Инструкции</span>
+              </span>
+              <span class="menu-item-right">›</span>
+            </button>
+            <button class="menu-item" onclick="showToast('Переход в канал новостей @svoboda_vpn')">
+              <span class="row-link-left">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#83C9FF" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                <span>Новости SVOBODA</span>
+              </span>
+              <span class="menu-item-right">›</span>
+            </button>
+            <button class="menu-item" onclick="openSheet('about')">
+              <span class="row-link-left">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#83C9FF" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <span>О приложении</span>
+              </span>
+              <span class="menu-item-right">›</span>
+            </button>
+          </div>
+
+          <div class="profile-footer">
+            <div><strong>SVOBODA VPN</strong> · 1.0</div>
+            <div>Интернет — твоё пространство.</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Floating Bottom Navigation -->
+      <nav class="bottom-nav-wrap" id="bottomNav" aria-label="Основная навигация">
+        <div class="bottom-nav">
+          <button class="nav-item active" data-tab="home" onclick="goTab('home')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Главная</span>
+          </button>
+          <button class="nav-item" data-tab="tariffs" onclick="goTab('tariffs')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span>Тарифы</span>
+          </button>
+          <button class="nav-item" data-tab="friends" onclick="goTab('friends')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Друзья</span>
+          </button>
+          <button class="nav-item" data-tab="profile" onclick="goTab('profile')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+            <span>Профиль</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Bottom Sheet -->
+      <div class="sheet-backdrop" id="sheetBackdrop" onclick="closeSheet(event)">
+        <div class="sheet" id="sheetContent" onclick="event.stopPropagation()"></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // === Freeflow Brand Symbol SVG ===
+    function freeflowSVG(withBg = false) {
+      const uid = 'sky_' + Math.random().toString(36).slice(2, 7);
+      return `
+        <svg viewBox="0 0 512 512" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#A0DCFF"/>
+              <stop offset="50%" stop-color="#4A9AFF"/>
+              <stop offset="100%" stop-color="#245BFF"/>
+            </linearGradient>
+          </defs>
+          ${withBg ? '<rect width="512" height="512" rx="122" fill="#080B10"/>' : ''}
+          <g fill="url(#${uid})">
+            <path d="M 424 94 C 339 91 267 100 197 130 C 139 155 102 191 106 230 C 109 261 139 277 192 279 L 253 222 C 229 223 206 221 199 215 C 190 204 207 190 241 176 C 302 151 365 142 424 94 Z"/>
+            <path d="M 88 418 C 173 421 245 412 315 382 C 373 357 410 321 406 282 C 403 251 373 235 320 233 L 259 290 C 283 289 306 291 313 297 C 322 308 305 322 271 336 C 210 361 147 370 88 418 Z"/>
+            <path d="M 188 282 L 273 203 L 322 203 L 239 282 L 190 328 L 141 328 Z"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    ['welcomeLogo', 'homeLogo', 'headerLogo', 'plusLogo', 'friendsLogo', 'profileLogo'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = freeflowSVG(false);
+    });
+
+    // === App State ===
+    const PLANS = [
+      { id: '12m', title: '12 месяцев', days: 365, price: 999, stars: 550, perMonth: 'Всего 83 ₽ в месяц', discount: '−44%', best: true },
+      { id: '6m', title: '6 месяцев', days: 180, price: 599, stars: 330, perMonth: '100 ₽/мес', discount: '−33%', best: false },
+      { id: '3m', title: '3 месяца', days: 90, price: 349, stars: 195, perMonth: '116 ₽/мес', discount: '−22%', best: false },
+      { id: '1m', title: '1 месяц', days: 30, price: 149, stars: 85, perMonth: '149 ₽/мес', discount: '', best: false }
+    ];
+
+    const COUNTRIES = [
+      { code: 'NL', name: 'Нидерланды', city: 'Амстердам', ping: '34 мс', load: 'Низкая' },
+      { code: 'DE', name: 'Германия', city: 'Франкфурт', ping: '39 мс', load: 'Низкая' },
+      { code: 'FI', name: 'Финляндия', city: 'Хельсинки', ping: '28 мс', load: 'Оптимально' },
+      { code: 'US', name: 'США', city: 'Нью-Йорк', ping: '112 мс', load: 'Средняя' },
+      { code: 'JP', name: 'Япония', city: 'Токио', ping: '148 мс', load: 'Низкая' }
+    ];
+
+    let state = {
+      mode: 'regular',
+      horizonState: 'plus', // new | trial | plus | expiring | expired
+      selectedPlan: '12m',
+      country: COUNTRIES[0],
+      days: 47,
+      balance: 1284.50,
+      pendingBalance: 248.75,
+      invited: 38,
+      bought: 12,
+      bonusDays: 380,
+      totalEarned: 3284,
+      devices: [
+        { id: 1, name: 'iPhone 15 Pro', app: 'Happ · iOS', active: 'Онлайн' },
+        { id: 2, name: 'MacBook Air M3', app: 'Hiddify · macOS', active: '12 мин назад' }
+      ],
+      payments: [
+        { date: '18 ноя 2026', title: 'SVOBODA PLUS · 3 месяца', amount: '349 ₽' },
+        { date: '19 авг 2026', title: 'SVOBODA PLUS · 1 месяц', amount: '149 ₽' }
+      ],
+      partnerEvents: [
+        { date: 'Сегодня', title: 'Комиссия 15% · @dmitry_k', amount: '+149,85 ₽' },
+        { date: 'Вчера', title: 'Бонус за друга · @marina', amount: '+10 дней' },
+        { date: '14 дек', title: 'Комиссия 15% · @ivan_s', amount: '+89,85 ₽' }
+      ],
+      usedPromos: new Set()
+    };
+
+    function haptic(type = 'light') {
+      try {
+        window.Telegram?.WebApp?.HapticFeedback?.impactOccurred(type);
+      } catch (_) {}
+    }
+
+    function formatRub(val) {
+      return val.toLocaleString('ru-RU', { minimumFractionDigits: val % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 }) + ' ₽';
+    }
+
+    function pluralDays(n) {
+      const mod10 = n % 10, mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return `${n} день`;
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return `${n} дня`;
+      return `${n} дней`;
+    }
+
+    // === Navigation ===
+    function showScreen(id, showNav = true) {
+      document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+      document.getElementById(`screen-${id}`).classList.add('active');
+      document.getElementById('viewport').scrollTop = 0;
+      document.getElementById('bottomNav').classList.toggle('hidden', !showNav);
+      if (showNav) {
+        document.querySelectorAll('.nav-item').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === id);
+        });
+      }
+    }
+
+    function goTab(tab) {
+      haptic('light');
+      showScreen(tab, true);
+    }
+
+    // === Demo Mode Switching ===
+    function setDemoMode(mode) {
+      haptic('light');
+      state.mode = mode;
+      document.getElementById('modeNewBtn').classList.toggle('active', mode === 'new');
+      document.getElementById('modeRegularBtn').classList.toggle('active', mode === 'regular');
+
+      if (mode === 'new') {
+        state.days = 0;
+        state.horizonState = 'new';
+        state.balance = 0;
+        state.pendingBalance = 0;
+        state.invited = 0;
+        state.bought = 0;
+        state.bonusDays = 0;
+        state.totalEarned = 0;
+        state.devices = [];
+        document.getElementById('horizonMoodSelect').value = 'new';
+        renderAll();
+        showScreen('welcome', false);
+      } else {
+        state.days = 47;
+        state.horizonState = 'plus';
+        state.balance = 1284.50;
+        state.pendingBalance = 248.75;
+        state.invited = 38;
+        state.bought = 12;
+        state.bonusDays = 380;
+        state.totalEarned = 3284;
+        state.devices = [
+          { id: 1, name: 'iPhone 15 Pro', app: 'Happ · iOS', active: 'Онлайн' },
+          { id: 2, name: 'MacBook Air M3', app: 'Hiddify · macOS', active: '12 мин назад' }
+        ];
+        document.getElementById('horizonMoodSelect').value = 'plus';
+        renderAll();
+        showScreen('home', true);
+      }
+    }
+
+    function setHorizonState(hs) {
+      state.horizonState = hs;
+      if (hs === 'trial') state.days = 14;
+      if (hs === 'plus') state.days = Math.max(state.days, 47);
+      if (hs === 'expiring') state.days = 2;
+      if (hs === 'expired') state.days = 0;
+      renderAll();
+      if (document.getElementById('screen-welcome').classList.contains('active') && hs !== 'new') {
+        showScreen('home', true);
+      }
+    }
+
+    function activateTrial() {
+      haptic('medium');
+      state.days = 14;
+      state.horizonState = 'trial';
+      state.devices = [{ id: 1, name: 'Текущее устройство', app: 'Ожидает настройки', active: 'Готово' }];
+      document.getElementById('horizonMoodSelect').value = 'trial';
+      renderAll();
+      showScreen('activated', false);
+    }
+
+    function finishOnboarding() {
+      haptic('light');
+      showScreen('home', true);
+      triggerHorizonBurst();
+      showToast('Всё готово! Нажми «Настроить VPN»');
+    }
+
+    // === Render Dynamic UI ===
+    function renderAll() {
+      // Home Horizon Status
+      const dot = document.getElementById('homeStatusDot');
+      const profDot = document.getElementById('profileStatusDot');
+      const statusText = document.getElementById('homeStatusText');
+      const daysVal = document.getElementById('homeDaysValue');
+      const daysSub = document.getElementById('homeDaysSub');
+      const tierBadge = document.getElementById('headerTierBadge');
+
+      dot.className = 'status-dot';
+      profDot.className = 'status-dot';
+
+      if (state.horizonState === 'expired' || state.days === 0) {
+        dot.classList.add('expired');
+        profDot.classList.add('expired');
+        statusText.textContent = 'Подписка закончилась';
+        daysVal.textContent = '0 дней';
+        daysSub.textContent = 'Подписка закончилась. Продолжим?';
+        tierBadge.textContent = 'FREE';
+      } else if (state.horizonState === 'expiring' || state.days <= 3) {
+        dot.classList.add('expiring');
+        profDot.classList.add('expiring');
+        statusText.textContent = `У тебя осталось ${pluralDays(state.days)}`;
+        daysVal.textContent = pluralDays(state.days);
+        daysSub.textContent = 'Продли заранее, чтобы оставаться онлайн';
+        tierBadge.textContent = 'PLUS';
+      } else if (state.horizonState === 'trial') {
+        statusText.textContent = 'Доступ активен';
+        daysVal.textContent = pluralDays(state.days);
+        daysSub.textContent = 'бесплатного доступа';
+        tierBadge.textContent = 'TRIAL';
+      } else {
+        statusText.textContent = 'Доступ активен';
+        daysVal.textContent = pluralDays(state.days);
+        daysSub.textContent = 'SVOBODA PLUS активен';
+        tierBadge.textContent = 'PLUS';
+      }
+
+      // Country & Devices
+      document.getElementById('homeCountryCode').textContent = state.country.code;
+      document.getElementById('homeCountryName').textContent = state.country.name;
+      document.getElementById('homeCountryCity').textContent = `${state.country.city} · ${state.country.ping}`;
+      document.getElementById('homeDevicesCount').textContent = `${state.devices.length} из 3`;
+      document.getElementById('profileDevices').textContent = `${state.devices.length}/3`;
+
+      // Friends
+      document.getElementById('friendsBalance').textContent = formatRub(state.balance);
+      document.getElementById('friendsPending').textContent = state.pendingBalance > 0
+        ? `+${formatRub(state.pendingBalance)} на проверке`
+        : 'Пригласи первого друга и получи +10 дней';
+      document.getElementById('statInvited').textContent = state.invited;
+      document.getElementById('statBought').textContent = state.bought;
+      document.getElementById('statDays').textContent = `+${state.bonusDays}`;
+      document.getElementById('statEarned').textContent = formatRub(state.totalEarned);
+
+      // Profile
+      document.getElementById('profilePlanTitle').textContent = state.horizonState === 'trial' ? 'SVOBODA TRIAL' : 'SVOBODA PLUS';
+      document.getElementById('profileDaysLeft').textContent = pluralDays(state.days);
+      document.getElementById('profileDaysSub').textContent = state.days > 0 ? 'Осталось до окончания' : 'Подписка не активна';
+
+      renderPlans();
+    }
+
+    function renderPlans() {
+      const list = document.getElementById('planList');
+      list.innerHTML = PLANS.map((p) => {
+        const selected = state.selectedPlan === p.id;
+        return `
+          <button class="plan-card pressable ${selected ? 'selected' : ''}" onclick="selectPlan('${p.id}')">
+            <div class="plan-top">
+              <div class="plan-radio-row">
+                <span class="radio-dot"></span>
+                <span class="plan-name">${p.title}</span>
+              </div>
+              ${p.discount ? `<span class="discount-tag num">${p.discount}</span>` : ''}
+            </div>
+            <div class="plan-bottom">
+              <div>
+                <div class="plan-price num">${p.price} ₽</div>
+                <div class="plan-per-month num">${p.perMonth}</div>
+              </div>
+              ${p.best ? '<span class="best-pill">ВЫГОДНО</span>' : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectPlan(id) {
+      haptic('light');
+      state.selectedPlan = id;
+      renderPlans();
+    }
+
+    // === Bottom Sheets ===
+    function openSheet(type) {
+      haptic('light');
+      const box = document.getElementById('sheetContent');
+      const plan = PLANS.find((p) => p.id === state.selectedPlan) || PLANS[0];
+
+      if (type === 'setup') {
+        const subUrl = 'https://sub.svoboda.app/s/svbd_9f83a2c41e7b';
+        box.innerHTML = `
+          <div class="sheet-handle"></div>
+          <h2 class="sheet-title">Настройка SVOBODA</h2>
+          <p class="sheet-sub">Подключение занимает меньше минуты. Выбери приложение и добавь ключ.</p>
+          <div class="qr-wrap" aria-label="QR-код подключения">${makeDemoQR()}</div>
+          <div class="code-box">${subUrl}</div>
+          <button class="btn-primary" style="margin-bottom:10px;" onclick="copyText('${subUrl}', this, 'Ссылка-подписка скопирована')">Скопировать ссылку-подписку</button>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <button class="btn-secondary" onclick="showToast('Открываем Happ в App Store')">Happ · iOS</button>
+            <button class="btn-secondary" onclick="showToast('Открываем Happ в Google Play')">Happ · Android</button>
+          </div>
+          <button class="btn-secondary" onclick="showToast('Открываем Hiddify для Windows / macOS')">Hiddify · Windows / macOS</button>
+        `;
+      } else if (type === 'countries') {
+        box.innerHTML = `
+          <div class="sheet-handle"></div>
+          <h2 class="sheet-title">Выбор локации</h2>
+          <p class="sheet-sub">Все локации работают на быстром протоколе без ограничений по скорости.</p>
+          <div class="stack">
+            ${COUNTRIES.map((c) => `
+              <button class="glass pressable server-card" style="${c.code === state.country.code ? 'border-color:rgba(131,201,255,0.65);background:rgba(56,123,255,0.14);' : ''}" onclick="chooseCountry('${c.code}')">
+                <div class="server-left">
+                  <div class="flag-badge">${c.code}</div>
+                  <div>
+                    <div class="card-title">${c.name}</div>
+                    <div class="card-meta">${c.city} · ${c.load}</div>
+                  </div>
+                </div>
+                <span class="num" style="font-size:13px;color:var(--fresh);font-weight:600;">${c.ping}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (type === 'devices') {
+        box.innerHTML = `
+          <div class="sheet-handle"></div>
+          <h2 class="sheet-title">Устройства (${state.devices.length} из 3)</h2>
+          <p class="sheet-sub">Ты можешь подключить до 3 устройств одновременно на один аккаунт.</p>
+          <div class="stack" style="margin-bottom:14px;">
+            ${state.devices.length ? state.devices.map((d) => `
+              <div class="glass server-card">
+                <div>
+                  <div class="card-title">${d.name}</div>
+                  <div class="card-meta">${d.app} · ${d.active}</div>
+                </div>
+                <button class="demo-pill" style="color:var(--sunset);" onclick="removeDevice(${d.id})">Отключить</button>
+              </div>
+            `).join('') : '<div class="glass" style="padding:18px;text-align:center;color:var(--text-mist);">Пока нет подключённых устройств</div>'}
+          </div>
+          <button class="btn-primary" onclick="openSheet('setup')">Добавить устройство</button>
+        `;
+      } else if (type === 'promo') {
+        box.innerHTML = `
+          <div class="sheet-handle"></div>
+          <h2 class="sheet-title">Ввести промокод</h2>
+          <p class="sheet-sub">Для проверки введи <strong>SVOBODA</strong> (+10 дней) или <strong>START</strong> (+7 дней).</p>
+          <input class="input-field" id="promoInput" type="text" placeholder="Например, SVOBODA" autocomplete="off" />
+          <button class="btn-primary" onclick="applyPromo()">Активировать</button>
+        `;
+        setTimeout(() => document.getElementById('promoInput')?.focus(), 250);
+      } else if (type === 'checkout') {
+        box.innerHTML = `
+          <div class="sheet-handle"></div>
+          <h2 class="sheet-title">SVOBODA PLUS · ${plan.title}</h2>
+          <p class="sheet-sub num">Сумма: <strong>${plan.price} ₽</strong> (${plan.stars} Telegram Stars) · +${plan.days} дней к подписке</p>
+          <div class="stack">
+            <button class="btn-primary" onclick="completePurchase('Telegram Stars')">Оплатить ${plan.stars} Stars</button>
+            <button class="btn-secondary" onclick="completePurchase('СБП / Карта РФ')">Карта РФ / СБП · ${plan.price} ₽</button>
+            ${state.balance >= plan.price
+              ? `<button class="btn-secondary" style="border-color:rgba(85,221,168,0.4);color:var(--fresh);" onclick="completePurchase('Баланс FRIENDS', true)">Оплатить с баланса FRIENDS (${formatRub(state.balance)})</button>`
+              : ''}
+          </div>
+        `;
+      } else if (type === 'withdraw') {
+        const minWithdraw = 1000;
+        const canWithdraw = state.balance >= minWithdraw;
+        const left = Math.max(0, Math.ceil(minWithdraw - state.balance));
+        box.innerHTML = `
+          <div class="sheet-handle"></div>
+          <h2 class="sheet-title">Вывод средств</h2>
+          <p class="sheet-sub num">Доступно: <strong>${formatRub(state.balance)}</strong> · Минимум для вывода: 1 000 ₽</p>
+          ${canWithdraw ? `
+            <input class="input-field num" id="withdrawAmount" type="number" value="${Math.floor(state.balance)}" max="${Math.floor(state.balance)}" min="1000" />
+            <input class="input-field" id="withdrawTarget" type="text" placeholder="Номер телефона (СБП) или карта" />
+            <button class="btn-primary" onclick="submitWithdraw()">Отправить заявку</button>
+          ` : `
+            <div class="glass" style="padding:16px;margin-bottom:14px;color:var(--text-mist);">
+              До вывода осталось <strong class="num" style="color:var(--text-cloud);">${left} ₽</strong>. Пригласи друзей — ты получаешь 15% с каждой их покупки.
+            </div>
+            <button class="btn-primary" onclick="openSheet('invite')">Пригласить друзей</button>
+          `}
+        `;
+      } else if (type === 'invite') {
+        const inviteMsg = `Делюсь свободой 🩵\n\nПопробуй SVOBODA VPN — первые 14 дней бесплатно.\n\n— До 3 устройств\n— Несколько стран\n— Без привязки карты\n— Настройка за пару минут\n\nПо моей ссылке я получу бонус, если ты активируешь сервис, и комиссию с покупок.\n\nПолучить 14 дней → https://t.me/svoboda_vpn_bot?start=ref_104829`;
+        box.innerHTML = `
+          <div class="sheet-handle"></div>
+          <h2 class="sheet-title">Пригласительное сообщение</h2>
+          <p class="sheet-sub">Откроется стандартное окно выбора чата в Telegram.</p>
+          <div class="invite-preview">
+            <strong>Делюсь свободой 🩵</strong><br /><br />
+            Попробуй SVOBODA VPN — первые 14 дней бесплатно.<br /><br />
+            — До 3 устройств<br />
+            — Несколько стран<br />
+            — Без привязки карты<br />
+            — Настройка за пару минут<br /><br />
+            <span style="color:var(--sky-open);font-weight:600;">Получить 14 дней →</span>
+          </div>
+          <button class="btn-primary" onclick="copyText(\`${inviteMsg.replace(/`/g, '')}\`, this, 'Текст приглашения скопирован')">Отправить в Telegram</button>
+        `;
+      } else if (type === 'partnerHistory') {
+        box.innerHTML = `
+          <div class="sheet-handle"></div>
+          <h2 class="sheet-title">История начислений</h2>
+          <p class="sheet-sub">Бонусные дни и комиссия 15% по программе SVOBODA FRIENDS.</p>
+          <div class="glass stat-card">
+            ${state.partnerEvents.map((e) => `
+              <div class="stat-row">
+                <div>
+                  <div style="font-weight:500;">${e.title}</div>
+                  <div class="card-meta" style="font-size:12px;">${e.date}</div>
+                </div>
+                <span class="stat-val num" style="color:var(--fresh);">${e.amount}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (type === 'paymentsHistory') {
+        box.innerHTML = `
+          <div class="sheet-handle"></div>
+          <h2 class="sheet-title">История оплат</h2>
+          <p class="sheet-sub">Все продления подписки SVOBODA PLUS.</p>
+          <div class="glass stat-card">
+            ${state.payments.map((p) => `
+              <div class="stat-row">
+                <div>
+                  <div style="font-weight:500;">${p.title}</div>
+                  <div class="card-meta" style="font-size:12px;">${p.date}</div>
+                </div>
+                <span class="stat-val num">${p.amount}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (type === 'notifications') {
+        document.getElementById('notifDot').style.display = 'none';
+        box.innerHTML = `
+          <div class="sheet-handle"></div>
+          <h2 class="sheet-title">Уведомления</h2>
+          <div class="stack">
+            <div class="glass" style="padding:14px 16px;">
+              <div class="card-title" style="margin-bottom:3px;">Ты получил ещё 10 дней</div>
+              <div class="card-meta">Твой друг активировал SVOBODA по твоей ссылке.</div>
+            </div>
+            <div class="glass" style="padding:14px 16px;">
+              <div class="card-title" style="margin-bottom:3px;">Новые серверы в Финляндии</div>
+              <div class="card-meta">Средний пинг снижен до 28 мс.</div>
+            </div>
+          </div>
+        `;
+      } else if (type === 'gift') {
+        box.innerHTML = `
+          <div class="sheet-handle"></div>
+          <h2 class="sheet-title">SVOBODA GIFT</h2>
+          <p class="sheet-sub">Подари подписку другу — бот пришлёт красивую подарочную ссылку.</p>
+          <div class="stack">
+            <button class="btn-secondary" onclick="closeSheet(); showToast('Подарочная ссылка на 1 месяц готова')">Подарить 1 месяц · 149 ₽</button>
+            <button class="btn-secondary" onclick="closeSheet(); showToast('Подарочная ссылка на 3 месяца готова')">Подарить 3 месяца · 349 ₽</button>
+            <button class="btn-primary" onclick="closeSheet(); showToast('Подарочная ссылка на 1 год готова')">Подарить 12 месяцев · 999 ₽</button>
+          </div>
+        `;
+      } else if (type === 'about') {
+        box.innerHTML = `
+          <div class="sheet-handle"></div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+            <div style="width:42px;height:42px;">${freeflowSVG(true)}</div>
+            <div>
+              <div class="sheet-title" style="margin:0;">SVOBODA VPN</div>
+              <div class="card-meta">Версия прототипа 1.0 · Digital Sky</div>
+            </div>
+          </div>
+          <p class="sheet-sub">Интернет — твоё пространство. Интерактивный прототип Telegram Mini App с живым горизонтом SVOBODA Horizon.</p>
+          <button class="btn-secondary" onclick="closeSheet()">Закрыть</button>
+        `;
+      }
+
+      document.getElementById('sheetBackdrop').classList.add('open');
+    }
+
+    function closeSheet(event) {
+      if (event && event.target !== document.getElementById('sheetBackdrop')) return;
+      document.getElementById('sheetBackdrop').classList.remove('open');
+    }
+
+    function chooseCountry(code) {
+      state.country = COUNTRIES.find((c) => c.code === code) || COUNTRIES[0];
+      renderAll();
+      closeSheet();
+      showToast(`Выбрана локация: ${state.country.name}`);
+    }
+
+    function removeDevice(id) {
+      state.devices = state.devices.filter((d) => d.id !== id);
+      renderAll();
+      openSheet('devices');
+      showToast('Устройство отключено');
+    }
+
+    function applyPromo() {
+      const input = document.getElementById('promoInput');
+      const code = (input?.value || '').trim().toUpperCase();
+      const map = { SVOBODA: 10, START: 7, FREE: 14 };
+      if (!map[code]) {
+        showToast('Промокод не найден. Попробуй SVOBODA или START');
+        return;
+      }
+      if (state.usedPromos.has(code)) {
+        showToast('Ты уже активировал этот промокод');
+        return;
+      }
+      state.usedPromos.add(code);
+      const add = map[code];
+      state.days += add;
+      if (state.horizonState === 'expired' || state.horizonState === 'expiring') {
+        state.horizonState = 'plus';
+        document.getElementById('horizonMoodSelect').value = 'plus';
+      }
+      renderAll();
+      closeSheet();
+      goTab('home');
+      triggerHorizonBurst();
+      showToast(`Готово! Ты получил +${add} дней`);
+    }
+
+    function completePurchase(method, fromBalance = false) {
+      const plan = PLANS.find((p) => p.id === state.selectedPlan) || PLANS[0];
+      if (fromBalance) {
+        state.balance = Math.max(0, state.balance - plan.price);
+      }
+      state.days += plan.days;
+      state.horizonState = 'plus';
+      document.getElementById('horizonMoodSelect').value = 'plus';
+      state.payments.unshift({
+        date: 'Сегодня',
+        title: `SVOBODA PLUS · ${plan.title} (${method})`,
+        amount: `${plan.price} ₽`
+      });
+      renderAll();
+      closeSheet();
+      goTab('home');
+      triggerHorizonBurst();
+      showToast(`Всё готово! Подписка продлена на +${plan.days} дней`);
+    }
+
+    function submitWithdraw() {
+      const amount = Number(document.getElementById('withdrawAmount')?.value || 0);
+      const target = (document.getElementById('withdrawTarget')?.value || '').trim();
+      if (amount < 1000 || amount > state.balance) {
+        showToast('Проверь сумму вывода (минимум 1 000 ₽)');
+        return;
+      }
+      if (!target) {
+        showToast('Укажи номер телефона (СБП) или карту');
+        return;
+      }
+      state.balance = Math.max(0, state.balance - amount);
+      state.partnerEvents.unshift({
+        date: 'Сегодня',
+        title: `Заявка на вывод · ${target}`,
+        amount: `−${amount} ₽`
+      });
+      renderAll();
+      closeSheet();
+      showToast('Заявка принята. Сообщим, когда всё будет готово');
+    }
+
+    function copyText(text, btn, message) {
+      haptic('light');
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      if (btn) {
+        const orig = btn.innerHTML;
+        btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55DDA8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Скопировано</span>`;
+        setTimeout(() => { btn.innerHTML = orig; }, 1600);
+      }
+      showToast(message || 'Скопировано');
+    }
+
+    let toastTimer;
+    function showToast(text) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = text;
+      document.getElementById('toastIcon').innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#83C9FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function makeDemoQR() {
+      // Crisp decorative deterministic QR pattern SVG for the prototype
+      const size = 21, cell = 6;
+      let rects = '';
+      const finder = (ox, oy) => {
+        for (let y = 0; y < 7; y++) {
+          for (let x = 0; x < 7; x++) {
+            const border = x === 0 || y === 0 || x === 6 || y === 6;
+            const inner = x >= 2 && x <= 4 && y >= 2 && y <= 4;
+            if (border || inner) rects += `<rect x="${(ox + x) * cell}" y="${(oy + y) * cell}" width="${cell}" height="${cell}" rx="1.2" fill="#080B10"/>`;
+          }
+        }
+      };
+      finder(0, 0); finder(14, 0); finder(0, 14);
+      let seed = 42891;
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const inFinder = (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12);
+          if (inFinder) continue;
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          if ((seed & 3) === 0 || (x + y) % 5 === 0) {
+            rects += `<rect x="${x * cell}" y="${y * cell}" width="${cell}" height="${cell}" rx="1.2" fill="#080B10"/>`;
+          }
+        }
+      }
+      return `<svg viewBox="0 0 ${size * cell} ${size * cell}" width="144" height="144" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+    }
+
+    // === SVOBODA HORIZON LIVE CANVAS ===
+    const HORIZON_THEMES = {
+      new:      { glow: [131, 201, 255], deep: [56, 123, 255],  rim: '#B7E6FF', alpha: 0.55 },
+      trial:    { glow: [131, 201, 255], deep: [66, 139, 255],  rim: '#83C9FF', alpha: 0.72 },
+      plus:     { glow: [56, 123, 255],  deep: [36, 91, 255],   rim: '#62A8FF', alpha: 0.85 },
+      expiring: { glow: [255, 153, 85],  deep: [217, 94, 48],   rim: '#FFB67A', alpha: 0.78 },
+      expired:  { glow: [60, 74, 96],    deep: [25, 33, 45],    rim: '#4A5B73', alpha: 0.42 }
+    };
+
+    let burstParticles = [];
+    function triggerHorizonBurst() {
+      const flash = document.getElementById('horizonFlash');
+      flash.classList.remove('trigger');
+      void flash.offsetWidth;
+      flash.classList.add('trigger');
+      for (let i = 0; i < 24; i++) {
+        burstParticles.push({
+          x: 0.5 + (Math.random() - 0.5) * 0.4,
+          y: 0.78,
+          vx: (Math.random() - 0.5) * 0.004,
+          vy: -(0.004 + Math.random() * 0.007),
+          life: 1,
+          r: 1.5 + Math.random() * 2.4
+        });
+      }
+    }
+
+    function initHorizonCanvas(canvasId, forcedState = null) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const stars = Array.from({ length: 28 }, () => ({
+        x: Math.random(),
+        y: Math.random() * 0.72,
+        r: 0.7 + Math.random() * 1.3,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.008 + Math.random() * 0.015
+      }));
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let t = 0;
+
+      function draw() {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+          }
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const w = rect.width, h = rect.height;
+          const theme = HORIZON_THEMES[forcedState || state.horizonState] || HORIZON_THEMES.plus;
+
+          ctx.clearRect(0, 0, w, h);
+
+          // Deep atmospheric glow rising from horizon
+          const g = ctx.createRadialGradient(w * 0.5, h * 1.15, w * 0.08, w * 0.5, h * 0.95, w * 0.95);
+          g.addColorStop(0, `rgba(${theme.glow[0]}, ${theme.glow[1]}, ${theme.glow[2]}, ${theme.alpha})`);
+          g.addColorStop(0.45, `rgba(${theme.deep[0]}, ${theme.deep[1]}, ${theme.deep[2]}, ${theme.alpha * 0.45})`);
+          g.addColorStop(1, 'rgba(8, 11, 16, 0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+
+          // Flowing air ribbons above horizon
+          for (let i = 0; i < 3; i++) {
+            ctx.beginPath();
+            const baseY = h * (0.78 + i * 0.065);
+            for (let x = 0; x <= w; x += 12) {
+              const nx = x / w;
+              const arc = Math.sin(nx * Math.PI) * (24 - i * 5);
+              const wave = Math.sin(nx * 5 + t * (0.016 + i * 0.004) + i * 1.6) * 4.5;
+              const y = baseY - arc + wave;
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = i === 0
+              ? `rgba(${theme.glow[0]}, ${theme.glow[1]}, ${theme.glow[2]}, 0.55)`
+              : `rgba(${theme.glow[0]}, ${theme.glow[1]}, ${theme.glow[2]}, ${0.22 - i * 0.05})`;
+            ctx.lineWidth = i === 0 ? 1.5 : 1;
+            ctx.stroke();
+          }
+
+          // Subtle stars
+          for (const s of stars) {
+            const tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+            ctx.fillStyle = `rgba(243, 246, 250, ${tw})`;
+            ctx.beginPath();
+            ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Bonus air particles
+          if (!forcedState && burstParticles.length) {
+            burstParticles = burstParticles.filter((p) => p.life > 0.02);
+            for (const p of burstParticles) {
+              p.x += p.vx;
+              p.y += p.vy;
+              p.life *= 0.965;
+              ctx.fillStyle = `rgba(160, 220, 255, ${p.life})`;
+              ctx.beginPath();
+              ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+        if (!reduced) {
+          t += 1;
+          requestAnimationFrame(draw);
+        }
+      }
+      draw();
+    }
+
+    // Init
+    renderAll();
+    initHorizonCanvas('homeCanvas');
+    initHorizonCanvas('welcomeCanvas', 'new');
+  </script>
+</body>
+</html>

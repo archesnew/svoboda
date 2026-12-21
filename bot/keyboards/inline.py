@@ -21,14 +21,14 @@ def main_menu_kb(user: UserRecord, settings: Settings) -> InlineKeyboardMarkup:
 
     rows.append(
         [
-            InlineKeyboardButton(text="🔑 Мой VPN", callback_data="sub:my"),
-            InlineKeyboardButton(text="💳 Тарифы", callback_data="plans:list"),
+            InlineKeyboardButton(text="Настроить VPN", callback_data="sub:my"),
+            InlineKeyboardButton(text="SVOBODA PLUS", callback_data="plans:list"),
         ]
     )
     rows.append(
         [
             InlineKeyboardButton(
-                text=f"👥 Пригласить друзей (+{settings.referral_bonus_days} дн. и {settings.referral_percent}%)",
+                text=f"Друзья (+{settings.referral_bonus_days} дн. и {settings.referral_percent}%)",
                 callback_data="ref:menu",
             )
         ]
@@ -188,7 +188,7 @@ def external_invoice_kb(pay_url: str, provider: str, external_id: str) -> Inline
 
 
 def referral_kb(ref_link: str, balance_rub: int, brand_name: str = "SVOBODA") -> InlineKeyboardMarkup:
-    share_text = f"Лови {brand_name} — быстрый VPN на VLESS Reality, 2 недели бесплатно по этой ссылке:"
+    share_text = f"Делюсь свободой — попробуй {brand_name} VPN, первые 14 дней бесплатно:"
     share_url = f"https://t.me/share/url?url={ref_link}&text={share_text}"
     rows = [
         [InlineKeyboardButton(text="📤 Поделиться ссылкой", url=share_url)],
