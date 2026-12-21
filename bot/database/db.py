@@ -28,6 +28,7 @@ class UserRecord:
     expires_at: int
     created_at: int
     preferred_country: str = "NL"
+    subscription_tier: str = "plus"
 
     @property
     def is_active(self) -> bool:
@@ -132,6 +133,31 @@ class Database:
                 created_at INTEGER NOT NULL,
                 FOREIGN KEY (user_id) REFERENCES users (user_id)
             );
+
+            CREATE TABLE IF NOT EXISTS family_groups (
+                owner_id INTEGER PRIMARY KEY,
+                invite_token TEXT UNIQUE NOT NULL,
+                max_members INTEGER NOT NULL DEFAULT 5,
+                created_at INTEGER NOT NULL,
+                FOREIGN KEY (owner_id) REFERENCES users (user_id)
+            );
+
+            CREATE TABLE IF NOT EXISTS family_members (
+                owner_id INTEGER NOT NULL,
+                member_id INTEGER NOT NULL UNIQUE,
+                joined_at INTEGER NOT NULL,
+                PRIMARY KEY (owner_id, member_id),
+                FOREIGN KEY (owner_id) REFERENCES family_groups (owner_id),
+                FOREIGN KEY (member_id) REFERENCES users (user_id)
+            );
+
+            CREATE TABLE IF NOT EXISTS team_requests (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                details TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                FOREIGN KEY (user_id) REFERENCES users (user_id)
+            );
             """
         )
         # Safe column migrations for existing databases
@@ -145,6 +171,10 @@ class Database:
         if "preferred_country" not in cols:
             await self.conn.execute(
                 "ALTER TABLE users ADD COLUMN preferred_country TEXT NOT NULL DEFAULT 'NL'"
+            )
+        if "subscription_tier" not in cols:
+            await self.conn.execute(
+                "ALTER TABLE users ADD COLUMN subscription_tier TEXT NOT NULL DEFAULT 'plus'"
             )
         await self.conn.commit()
 
@@ -165,6 +195,7 @@ class Database:
             expires_at=row["expires_at"],
             created_at=row["created_at"],
             preferred_country=row["preferred_country"] if "preferred_country" in row.keys() else "NL",
+            subscription_tier=row["subscription_tier"] if "subscription_tier" in row.keys() else "plus",
         )
 
     async def get_user(self, user_id: int) -> UserRecord | None:
@@ -340,6 +371,114 @@ class Database:
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (user_id, provider, external_id, plan_code, amount_rub, status, utcnow_ts(), paid_at),
+        )
+        await self.conn.commit()
+        return int(cursor.lastrowid)
+
+    # --- Subscription tier & SVOBODA FAMILY ---
+    async def set_subscription_tier(self, user_id: int, tier: str) -> None:
+        await self.conn.execute(
+            "UPDATE users SET subscription_tier = ? WHERE user_id = ?",
+            (tier, user_id),
+        )
+        await self.conn.commit()
+
+    async def ensure_family_group(self, owner_id: int, max_members: int = 5) -> dict[str, Any]:
+        import secrets as _secrets
+
+        cursor = await self.conn.execute(
+            "SELECT * FROM family_groups WHERE owner_id = ?", (owner_id,)
+        )
+        row = await cursor.fetchone()
+        if row:
+            return dict(row)
+
+        token = _secrets.token_hex(6)
+        await self.conn.execute(
+            """
+            INSERT INTO family_groups (owner_id, invite_token, max_members, created_at)
+            VALUES (?, ?, ?, ?)
+            """,
+            (owner_id, token, max_members, utcnow_ts()),
+        )
+        await self.conn.commit()
+        cursor = await self.conn.execute(
+            "SELECT * FROM family_groups WHERE owner_id = ?", (owner_id,)
+        )
+        return dict(await cursor.fetchone())
+
+    async def rotate_family_token(self, owner_id: int) -> str:
+        import secrets as _secrets
+
+        token = _secrets.token_hex(6)
+        await self.ensure_family_group(owner_id)
+        await self.conn.execute(
+            "UPDATE family_groups SET invite_token = ? WHERE owner_id = ?",
+            (token, owner_id),
+        )
+        await self.conn.commit()
+        return token
+
+    async def get_family_group_by_token(self, token: str) -> dict[str, Any] | None:
+        cursor = await self.conn.execute(
+            "SELECT * FROM family_groups WHERE invite_token = ?", (token.strip(),)
+        )
+        row = await cursor.fetchone()
+        return dict(row) if row else None
+
+    async def get_family_members(self, owner_id: int) -> list[UserRecord]:
+        cursor = await self.conn.execute(
+            """
+            SELECT u.* FROM family_members fm
+            JOIN users u ON u.user_id = fm.member_id
+            WHERE fm.owner_id = ?
+            ORDER BY fm.joined_at ASC
+            """,
+            (owner_id,),
+        )
+        return [self._row_to_user(row) for row in await cursor.fetchall()]
+
+    async def get_user_family_owner(self, member_id: int) -> int | None:
+        cursor = await self.conn.execute(
+            "SELECT owner_id FROM family_members WHERE member_id = ?", (member_id,)
+        )
+        row = await cursor.fetchone()
+        return int(row["owner_id"]) if row else None
+
+    async def add_family_member(self, owner_id: int, member_id: int) -> None:
+        if owner_id == member_id:
+            raise ValueError("Ты уже владелец этой семейной группы.")
+        existing_owner = await self.get_user_family_owner(member_id)
+        if existing_owner is not None:
+            if existing_owner == owner_id:
+                raise ValueError("Ты уже состоишь в этой семейной группе.")
+            raise ValueError("Ты уже подключён к другой семейной группе SVOBODA FAMILY.")
+
+        group = await self.ensure_family_group(owner_id)
+        members = await self.get_family_members(owner_id)
+        # max_members includes owner -> max invited = max_members - 1
+        if len(members) >= int(group["max_members"]) - 1:
+            raise ValueError("Все свободные места в этой группе SVOBODA FAMILY уже заняты.")
+
+        await self.conn.execute(
+            "INSERT INTO family_members (owner_id, member_id, joined_at) VALUES (?, ?, ?)",
+            (owner_id, member_id, utcnow_ts()),
+        )
+        await self.conn.commit()
+
+    async def remove_family_member(self, owner_id: int, member_id: int) -> bool:
+        cursor = await self.conn.execute(
+            "DELETE FROM family_members WHERE owner_id = ? AND member_id = ?",
+            (owner_id, member_id),
+        )
+        await self.conn.commit()
+        return cursor.rowcount > 0
+
+    # --- SVOBODA TEAM leads ---
+    async def create_team_request(self, user_id: int, details: str) -> int:
+        cursor = await self.conn.execute(
+            "INSERT INTO team_requests (user_id, details, created_at) VALUES (?, ?, ?)",
+            (user_id, details.strip(), utcnow_ts()),
         )
         await self.conn.commit()
         return int(cursor.lastrowid)
@@ -582,6 +721,114 @@ class Database:
             VALUES (?, ?, ?, 'pending', ?)
             """,
             (user_id, amount_rub, payout_details.strip(), utcnow_ts()),
+        )
+        await self.conn.commit()
+        return int(cursor.lastrowid)
+
+    # --- Subscription tier & SVOBODA FAMILY ---
+    async def set_subscription_tier(self, user_id: int, tier: str) -> None:
+        await self.conn.execute(
+            "UPDATE users SET subscription_tier = ? WHERE user_id = ?",
+            (tier, user_id),
+        )
+        await self.conn.commit()
+
+    async def ensure_family_group(self, owner_id: int, max_members: int = 5) -> dict[str, Any]:
+        import secrets as _secrets
+
+        cursor = await self.conn.execute(
+            "SELECT * FROM family_groups WHERE owner_id = ?", (owner_id,)
+        )
+        row = await cursor.fetchone()
+        if row:
+            return dict(row)
+
+        token = _secrets.token_hex(6)
+        await self.conn.execute(
+            """
+            INSERT INTO family_groups (owner_id, invite_token, max_members, created_at)
+            VALUES (?, ?, ?, ?)
+            """,
+            (owner_id, token, max_members, utcnow_ts()),
+        )
+        await self.conn.commit()
+        cursor = await self.conn.execute(
+            "SELECT * FROM family_groups WHERE owner_id = ?", (owner_id,)
+        )
+        return dict(await cursor.fetchone())
+
+    async def rotate_family_token(self, owner_id: int) -> str:
+        import secrets as _secrets
+
+        token = _secrets.token_hex(6)
+        await self.ensure_family_group(owner_id)
+        await self.conn.execute(
+            "UPDATE family_groups SET invite_token = ? WHERE owner_id = ?",
+            (token, owner_id),
+        )
+        await self.conn.commit()
+        return token
+
+    async def get_family_group_by_token(self, token: str) -> dict[str, Any] | None:
+        cursor = await self.conn.execute(
+            "SELECT * FROM family_groups WHERE invite_token = ?", (token.strip(),)
+        )
+        row = await cursor.fetchone()
+        return dict(row) if row else None
+
+    async def get_family_members(self, owner_id: int) -> list[UserRecord]:
+        cursor = await self.conn.execute(
+            """
+            SELECT u.* FROM family_members fm
+            JOIN users u ON u.user_id = fm.member_id
+            WHERE fm.owner_id = ?
+            ORDER BY fm.joined_at ASC
+            """,
+            (owner_id,),
+        )
+        return [self._row_to_user(row) for row in await cursor.fetchall()]
+
+    async def get_user_family_owner(self, member_id: int) -> int | None:
+        cursor = await self.conn.execute(
+            "SELECT owner_id FROM family_members WHERE member_id = ?", (member_id,)
+        )
+        row = await cursor.fetchone()
+        return int(row["owner_id"]) if row else None
+
+    async def add_family_member(self, owner_id: int, member_id: int) -> None:
+        if owner_id == member_id:
+            raise ValueError("Ты уже владелец этой семейной группы.")
+        existing_owner = await self.get_user_family_owner(member_id)
+        if existing_owner is not None:
+            if existing_owner == owner_id:
+                raise ValueError("Ты уже состоишь в этой семейной группе.")
+            raise ValueError("Ты уже подключён к другой семейной группе SVOBODA FAMILY.")
+
+        group = await self.ensure_family_group(owner_id)
+        members = await self.get_family_members(owner_id)
+        # max_members includes owner -> max invited = max_members - 1
+        if len(members) >= int(group["max_members"]) - 1:
+            raise ValueError("Все свободные места в этой группе SVOBODA FAMILY уже заняты.")
+
+        await self.conn.execute(
+            "INSERT INTO family_members (owner_id, member_id, joined_at) VALUES (?, ?, ?)",
+            (owner_id, member_id, utcnow_ts()),
+        )
+        await self.conn.commit()
+
+    async def remove_family_member(self, owner_id: int, member_id: int) -> bool:
+        cursor = await self.conn.execute(
+            "DELETE FROM family_members WHERE owner_id = ? AND member_id = ?",
+            (owner_id, member_id),
+        )
+        await self.conn.commit()
+        return cursor.rowcount > 0
+
+    # --- SVOBODA TEAM leads ---
+    async def create_team_request(self, user_id: int, details: str) -> int:
+        cursor = await self.conn.execute(
+            "INSERT INTO team_requests (user_id, details, created_at) VALUES (?, ?, ?)",
+            (user_id, details.strip(), utcnow_ts()),
         )
         await self.conn.commit()
         return int(cursor.lastrowid)

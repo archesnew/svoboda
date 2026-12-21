@@ -13,7 +13,7 @@ from aiogram.types import MenuButtonWebApp, WebAppInfo
 
 from bot.config import load_settings
 from bot.database.db import Database
-from bot.handlers import admin, payments, profile, promo, referral, start, subscription
+from bot.handlers import admin, family, payments, profile, promo, referral, start, subscription
 from bot.services.payments import CryptoBotClient, FileStoragerPayClient
 from bot.services.scheduler import expiry_reminder_loop, pending_payments_loop
 from bot.services.subscription import SubscriptionService
@@ -51,6 +51,7 @@ async def main() -> None:
     dp.include_router(admin.router)
     dp.include_router(start.router)
     dp.include_router(promo.router)
+    dp.include_router(family.router)
     dp.include_router(profile.router)
     dp.include_router(subscription.router)
     dp.include_router(payments.router)

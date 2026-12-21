@@ -85,6 +85,14 @@ class SubscriptionService:
     ) -> ActivationResult:
         updated_user = await self.grant_days(user_id=user_id, days=plan.days)
 
+        if plan.tier == "family":
+            await self.db.set_subscription_tier(user_id, "family")
+            await self.db.ensure_family_group(user_id, max_members=5)
+            await self._sync_family_members_expiry(user_id, updated_user.expires_at)
+            refreshed = await self.db.get_user(user_id)
+            if refreshed is not None:
+                updated_user = refreshed
+
         notice: ReferralRewardNotice | None = None
         if updated_user.referrer_id:
             days_notice = await self._maybe_reward_referrer_days(updated_user)
@@ -118,12 +126,91 @@ class SubscriptionService:
             raise ValueError("Insufficient referral balance")
 
         updated_user = await self.grant_days(user_id=user_id, days=plan.days)
+        if plan.tier == "family":
+            await self.db.set_subscription_tier(user_id, "family")
+            await self.db.ensure_family_group(user_id, max_members=5)
+            await self._sync_family_members_expiry(user_id, updated_user.expires_at)
+            refreshed = await self.db.get_user(user_id)
+            if refreshed is not None:
+                updated_user = refreshed
         notice = await self._maybe_reward_referrer_days(updated_user)
         return ActivationResult(
             user=updated_user,
             days_added=plan.days,
             referrer_notice=notice,
         )
+
+    async def _sync_family_members_expiry(self, owner_id: int, expires_at: int) -> None:
+        members = await self.db.get_family_members(owner_id)
+        for member in members:
+            target_expiry = max(member.expires_at, expires_at)
+            vpn_info = await self.panel.upsert_client(
+                user_id=member.user_id,
+                expires_at=target_expiry,
+                existing_uuid=member.vpn_uuid,
+                existing_sub_id=member.vpn_sub_id,
+            )
+            await self.db.update_subscription(
+                user_id=member.user_id,
+                vpn_uuid=vpn_info.vpn_uuid,
+                vpn_sub_id=vpn_info.sub_id,
+                vpn_sub_url=vpn_info.sub_url,
+                expires_at=vpn_info.expires_at,
+            )
+
+    async def join_family_by_token(self, member_id: int, token: str) -> tuple[UserRecord, UserRecord]:
+        """Join a SVOBODA FAMILY group by invite token and issue a personal VPN key."""
+        group = await self.db.get_family_group_by_token(token)
+        if not group:
+            raise ValueError("Приглашение недействительно или ссылка была обновлена.")
+
+        owner_id = int(group["owner_id"])
+        owner = await self.db.get_user(owner_id)
+        if not owner or not owner.is_active or owner.subscription_tier != "family":
+            raise ValueError("Подписка SVOBODA FAMILY у владельца сейчас не активна.")
+
+        member = await self.db.get_user(member_id)
+        if not member:
+            raise ValueError("Пользователь не найден.")
+
+        await self.db.add_family_member(owner_id, member_id)
+        target_expiry = max(member.expires_at, owner.expires_at)
+        vpn_info = await self.panel.upsert_client(
+            user_id=member_id,
+            expires_at=target_expiry,
+            existing_uuid=member.vpn_uuid,
+            existing_sub_id=member.vpn_sub_id,
+        )
+        updated_member = await self.db.update_subscription(
+            user_id=member_id,
+            vpn_uuid=vpn_info.vpn_uuid,
+            vpn_sub_id=vpn_info.sub_id,
+            vpn_sub_url=vpn_info.sub_url,
+            expires_at=vpn_info.expires_at,
+        )
+        return updated_member, owner
+
+    async def kick_family_member(self, owner_id: int, member_id: int) -> bool:
+        removed = await self.db.remove_family_member(owner_id, member_id)
+        if not removed:
+            return False
+        member = await self.db.get_user(member_id)
+        if member and member.vpn_uuid:
+            now = utcnow_ts()
+            vpn_info = await self.panel.upsert_client(
+                user_id=member_id,
+                expires_at=now,
+                existing_uuid=member.vpn_uuid,
+                existing_sub_id=member.vpn_sub_id,
+            )
+            await self.db.update_subscription(
+                user_id=member_id,
+                vpn_uuid=vpn_info.vpn_uuid,
+                vpn_sub_id=vpn_info.sub_id,
+                vpn_sub_url=vpn_info.sub_url,
+                expires_at=now,
+            )
+        return True
 
     async def _maybe_reward_referrer_days(
         self,

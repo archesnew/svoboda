@@ -91,21 +91,24 @@ def profile_kb(settings: Settings) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [
+                InlineKeyboardButton(text="Семья (FAMILY)", callback_data="family:menu"),
                 InlineKeyboardButton(text="Устройства", callback_data="profile:devices"),
+            ],
+            [
                 InlineKeyboardButton(text="История оплат", callback_data="profile:payments"),
-            ],
-            [
                 InlineKeyboardButton(text="Промокод", callback_data="promo:enter"),
-                InlineKeyboardButton(text="Подарить подписку", callback_data="profile:gift"),
             ],
             [
+                InlineKeyboardButton(text="Подарить подписку", callback_data="profile:gift"),
                 InlineKeyboardButton(text="Инструкции", callback_data="sub:guide"),
+            ],
+            [
                 InlineKeyboardButton(
                     text="Поддержка",
                     url=f"https://t.me/{settings.support_username.lstrip('@')}",
                 ),
+                InlineKeyboardButton(text="О сервисе", callback_data="profile:about"),
             ],
-            [InlineKeyboardButton(text="О сервисе", callback_data="profile:about")],
             [InlineKeyboardButton(text="◀️ В главное меню", callback_data="menu:home")],
         ]
     )
@@ -177,27 +180,45 @@ def plans_kb(settings: Settings, tier: str = "plus") -> InlineKeyboardMarkup:
     rows: list[list[InlineKeyboardButton]] = [
         [
             InlineKeyboardButton(
-                text=("● PLUS (до 3 устр.)" if tier == "plus" else "○ PLUS (до 3 устр.)"),
+                text=("● PLUS" if tier == "plus" else "○ PLUS"),
                 callback_data="plans:tier:plus",
             ),
             InlineKeyboardButton(
-                text=("● FAMILY (до 10 устр.)" if tier == "family" else "○ FAMILY (до 10 устр.)"),
+                text=("● FAMILY" if tier == "family" else "○ FAMILY"),
                 callback_data="plans:tier:family",
+            ),
+            InlineKeyboardButton(
+                text=("● TEAM" if tier == "team" else "○ TEAM"),
+                callback_data="plans:tier:team",
             ),
         ]
     ]
-    for plan in settings.plans.values():
-        if plan.tier != tier:
-            continue
+    if tier == "team":
+        rows.append([InlineKeyboardButton(text="Подключить команду →", callback_data="team:request")])
         rows.append(
             [
                 InlineKeyboardButton(
-                    text=f"{plan.title} — {plan.price_rub} ₽ / {plan.price_stars} ⭐",
-                    callback_data=f"plan:select:{plan.code}",
+                    text="Написать в SVOBODA CARE",
+                    url=f"https://t.me/{settings.support_username.lstrip('@')}",
                 )
             ]
         )
-    rows.append([InlineKeyboardButton(text="Ввести промокод", callback_data="promo:enter")])
+    else:
+        for plan in settings.plans.values():
+            if plan.tier != tier:
+                continue
+            rows.append(
+                [
+                    InlineKeyboardButton(
+                        text=f"{plan.title} — {plan.price_rub} ₽ / {plan.price_stars} ⭐",
+                        callback_data=f"plan:select:{plan.code}",
+                    )
+                ]
+            )
+        if tier == "family":
+            rows.append([InlineKeyboardButton(text="Управление группой FAMILY", callback_data="family:menu")])
+        rows.append([InlineKeyboardButton(text="Ввести промокод", callback_data="promo:enter")])
+
     rows.append([InlineKeyboardButton(text="◀️ В главное меню", callback_data="menu:home")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 

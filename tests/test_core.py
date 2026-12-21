@@ -126,6 +126,43 @@ class CoreLogicTest(unittest.IsolatedAsyncioTestCase):
         # Second check should return nothing for same expires_at
         self.assertEqual(await self.db.get_expiry_reminders(now_ts=now), [])
 
+    async def test_family_invite_links_and_kick(self) -> None:
+        await self.db.upsert_user(5001, "owner", "Owner")
+        await self.db.upsert_user(5002, "member1", "Member 1")
+
+        # Owner buys SVOBODA FAMILY
+        fam_plan = self.settings.plans["family_1m"]
+        res = await self.subs.apply_paid_plan(5001, fam_plan, amount_rub=fam_plan.price_rub)
+        self.assertEqual(res.user.subscription_tier, "family")
+
+        group = await self.db.ensure_family_group(5001)
+        token = group["invite_token"]
+
+        # Member joins via invite token and gets personal VPN key
+        member, owner = await self.subs.join_family_by_token(5002, token)
+        self.assertEqual(owner.user_id, 5001)
+        self.assertTrue(member.is_active)
+        self.assertIsNotNone(member.vpn_sub_url)
+        self.assertNotEqual(member.vpn_uuid, owner.vpn_uuid)
+        self.assertEqual(member.expires_at, owner.expires_at)
+
+        # Duplicate join must fail
+        with self.assertRaises(ValueError):
+            await self.subs.join_family_by_token(5002, token)
+
+        # Owner kicks member -> access revoked
+        kicked = await self.subs.kick_family_member(5001, 5002)
+        self.assertTrue(kicked)
+        member_after = await self.db.get_user(5002)
+        assert member_after is not None
+        self.assertFalse(member_after.is_active)
+
+        # Rotate token -> old token rejected
+        new_token = await self.db.rotate_family_token(5001)
+        self.assertNotEqual(new_token, token)
+        with self.assertRaises(ValueError):
+            await self.subs.join_family_by_token(5002, token)
+
 
 if __name__ == "__main__":
     unittest.main()

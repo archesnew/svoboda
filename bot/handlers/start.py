@@ -9,7 +9,8 @@ from aiogram.types import CallbackQuery, Message
 
 from bot.config import Settings
 from bot.database.db import Database, UserRecord
-from bot.keyboards.inline import COUNTRIES, main_menu_kb
+from bot.keyboards.inline import COUNTRIES, main_menu_kb, my_vpn_kb
+from bot.services.subscription import SubscriptionService
 
 router = Router(name="start")
 
@@ -34,13 +35,15 @@ def format_home_text(user: UserRecord, settings: Settings) -> str:
     )
 
 
-def _parse_referrer_id(args: str | None) -> int | None:
+def _parse_start_arg(args: str | None) -> tuple[int | None, str | None]:
     if not args:
-        return None
+        return None, None
     raw = args.strip()
+    if raw.startswith("fam_"):
+        return None, raw[4:].strip() or None
     if raw.startswith("ref_"):
         raw = raw[4:]
-    return int(raw) if raw.isdigit() else None
+    return (int(raw) if raw.isdigit() else None), None
 
 
 @router.message(CommandStart())
@@ -49,19 +52,55 @@ async def cmd_start(
     command: CommandObject,
     state: FSMContext,
     db: Database,
+    sub_service: SubscriptionService,
     settings: Settings,
 ) -> None:
     if not message.from_user:
         return
     await state.clear()
 
-    referrer_id = _parse_referrer_id(command.args)
+    referrer_id, family_token = _parse_start_arg(command.args)
     user, is_new = await db.upsert_user(
         user_id=message.from_user.id,
         username=message.from_user.username,
         full_name=message.from_user.full_name,
         referrer_id=referrer_id,
     )
+
+    if family_token:
+        try:
+            updated_member, owner = await sub_service.join_family_by_token(
+                member_id=message.from_user.id,
+                token=family_token,
+            )
+            expires_str = (
+                updated_member.expires_dt.strftime("%d.%m.%Y %H:%M UTC")
+                if updated_member.expires_dt
+                else "—"
+            )
+            await message.answer(
+                f"<b>Добро пожаловать в {settings.brand_name} FAMILY!</b>\n\n"
+                f"Ты подключён к семейной группе. Твой личный доступ активен до <code>{expires_str}</code>.\n\n"
+                f"<b>Твоя личная ссылка-подписка:</b>\n"
+                f"<code>{updated_member.vpn_sub_url}</code>",
+                reply_markup=my_vpn_kb(has_active=True),
+            )
+            try:
+                member_label = (
+                    f"@{message.from_user.username}"
+                    if message.from_user.username
+                    else message.from_user.full_name
+                )
+                await message.bot.send_message(
+                    owner.user_id,
+                    f"<b>{settings.brand_name} FAMILY</b>\n"
+                    f"К твоей группе присоединился <b>{member_label}</b> — личный ключ уже выдан.",
+                )
+            except Exception:
+                pass
+            return
+        except ValueError as exc:
+            await message.answer(f"{exc}")
 
     if is_new and user.referrer_id:
         try:

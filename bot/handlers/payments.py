@@ -22,12 +22,24 @@ router = Router(name="payments")
 
 
 def _plans_text(settings: Settings, tier: str) -> str:
+    if tier == "team":
+        return (
+            f"<b>{settings.brand_name} TEAM</b>\n"
+            "<i>Корпоративный доступ для команд, студий и бизнеса.</i>\n\n"
+            "• <b>Start (до 10 чел.)</b> — <b>1 990 ₽ / мес</b>\n"
+            "• <b>Pro (до 25 чел.)</b> — <b>3 990 ₽ / мес</b>\n"
+            "• <b>Custom (25+ чел.)</b> — индивидуальные условия\n\n"
+            "Что входит:\n"
+            "• Выделенный приватный сервер только под вашу команду\n"
+            "• Личный ключ каждому сотруднику и отзыв доступа в 1 клик\n"
+            "• Приоритетная поддержка SVOBODA CARE"
+        )
     if tier == "family":
         return (
             f"<b>{settings.brand_name} FAMILY</b>\n"
-            "<i>Один доступ для семьи и всех устройств дома.</i>\n\n"
-            f"• До <b>{settings.family_limit_ip} устройств</b> одновременно\n"
-            "• Все доступные страны без ограничений по трафику\n"
+            "<i>Для семьи и компании друзей — до 5 человек.</i>\n\n"
+            f"• До <b>5 участников</b> (свой личный ключ у каждого) и до <b>{settings.family_limit_ip} устройств</b>\n"
+            "• Приглашение по одной ссылке в Telegram\n"
             "• Оставшиеся дни сохранятся при продлении\n\n"
             "Выбери удобный срок подписки:"
         )
@@ -57,7 +69,7 @@ async def cb_plans_tier(callback: CallbackQuery, settings: Settings) -> None:
     if not callback.message or not callback.data:
         return
     tier = callback.data.split(":")[-1]
-    if tier not in ("plus", "family"):
+    if tier not in ("plus", "family", "team"):
         tier = "plus"
     await callback.message.edit_text(
         _plans_text(settings, tier),

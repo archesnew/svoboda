@@ -718,7 +718,7 @@
 
     .tier-switch {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       padding: 5px;
       border-radius: 16px;
@@ -1484,18 +1484,30 @@
 
           <div class="tier-switch" role="tablist" aria-label="Тип подписки">
             <button class="tier-btn active" id="tierPlusBtn" onclick="setPlanTier('plus')">
-              SVOBODA PLUS
-              <span>До 3 устройств</span>
+              PLUS
+              <span>до 3 устр.</span>
             </button>
             <button class="tier-btn" id="tierFamilyBtn" onclick="setPlanTier('family')">
-              SVOBODA FAMILY
-              <span>До 10 устройств</span>
+              FAMILY
+              <span>до 5 чел.</span>
+            </button>
+            <button class="tier-btn" id="tierTeamBtn" onclick="setPlanTier('team')">
+              TEAM
+              <span>бизнес</span>
             </button>
           </div>
 
           <div class="plan-list" id="planList"></div>
 
-          <button class="glass pressable row-link" onclick="openSheet('promo')">
+          <button class="glass pressable row-link" id="familyManageRow" style="display:none;margin-bottom:10px;" onclick="openSheet('family')">
+            <span class="row-link-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#83C9FF" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Управление группой FAMILY</span>
+            </span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8C99AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <button class="glass pressable row-link" id="promoRowBtn" onclick="openSheet('promo')">
             <span class="row-link-left">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#83C9FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
               <span>Ввести промокод</span>
@@ -1602,6 +1614,13 @@
 
           <div class="section-label">Аккаунт</div>
           <div class="glass menu-group">
+            <button class="menu-item" onclick="openSheet('family')">
+              <span class="row-link-left">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#83C9FF" stroke-width="1.9"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Семья (SVOBODA FAMILY)</span>
+              </span>
+              <span class="menu-item-right num"><span id="profileFamilySlots">3/5</span> ›</span>
+            </button>
             <button class="menu-item" onclick="openSheet('devices')">
               <span class="row-link-left">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#83C9FF" stroke-width="1.9"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
@@ -1758,6 +1777,11 @@
       country: COUNTRIES[0],
       subUrl: 'https://sub.svoboda.app/s/svbd_9f83a2c41e7b',
       apiOnline: false,
+      familyToken: '8a4c9f2e1b7d',
+      familyMembers: [
+        { id: 101, name: 'Анна', handle: '@anna_m' },
+        { id: 102, name: 'Максим', handle: '@max_dev' }
+      ],
       days: 47,
       balance: 1284.50,
       pendingBalance: 248.75,
@@ -1948,6 +1972,8 @@
       document.getElementById('profilePlanTitle').textContent = state.horizonState === 'trial' ? 'SVOBODA TRIAL' : 'SVOBODA PLUS';
       document.getElementById('profileDaysLeft').textContent = pluralDays(state.days);
       document.getElementById('profileDaysSub').textContent = state.days > 0 ? 'Осталось до окончания' : 'Подписка не активна';
+      const famEl = document.getElementById('profileFamilySlots');
+      if (famEl) famEl.textContent = `${1 + state.familyMembers.length}/5`;
 
       renderPlans();
     }
@@ -1957,21 +1983,69 @@
       state.planTier = tier;
       document.getElementById('tierPlusBtn').classList.toggle('active', tier === 'plus');
       document.getElementById('tierFamilyBtn').classList.toggle('active', tier === 'family');
-      document.getElementById('tariffsTierBadge').textContent = tier === 'family' ? 'FAMILY' : 'PLUS';
-      document.getElementById('tariffsTitle').innerHTML = tier === 'family'
-        ? 'Свобода для<br />всей семьи.'
-        : 'Оставайся<br />на связи.';
-      document.getElementById('tariffsSub').textContent = tier === 'family'
-        ? 'До 10 устройств на один аккаунт — для близких и дома'
-        : 'Выбери удобный срок подписки';
-      document.getElementById('buyPlusBtn').querySelector('span').textContent =
-        tier === 'family' ? 'Получить FAMILY' : 'Получить PLUS';
-      state.selectedPlan = tier === 'family' ? 'family_12m' : '12m';
+      document.getElementById('tierTeamBtn').classList.toggle('active', tier === 'team');
+      document.getElementById('tariffsTierBadge').textContent = tier.toUpperCase();
+      document.getElementById('familyManageRow').style.display = tier === 'family' ? 'flex' : 'none';
+      document.getElementById('promoRowBtn').style.display = tier === 'team' ? 'none' : 'flex';
+
+      if (tier === 'team') {
+        document.getElementById('tariffsTitle').innerHTML = 'Приватный VPN<br />для команды.';
+        document.getElementById('tariffsSub').textContent = 'Выделенный сервер, личные ключи и отзыв доступа в 1 клик';
+        document.getElementById('buyPlusBtn').querySelector('span').textContent = 'Подключить команду';
+        document.getElementById('buyPlusBtn').setAttribute('onclick', "openSheet('team')");
+      } else if (tier === 'family') {
+        document.getElementById('tariffsTitle').innerHTML = 'Свобода для<br />семьи и друзей.';
+        document.getElementById('tariffsSub').textContent = 'До 5 человек (свой ключ у каждого) и до 10 устройств';
+        document.getElementById('buyPlusBtn').querySelector('span').textContent = 'Получить FAMILY';
+        document.getElementById('buyPlusBtn').setAttribute('onclick', "openSheet('checkout')");
+        state.selectedPlan = 'family_12m';
+      } else {
+        document.getElementById('tariffsTitle').innerHTML = 'Оставайся<br />на связи.';
+        document.getElementById('tariffsSub').textContent = 'Выбери удобный срок подписки';
+        document.getElementById('buyPlusBtn').querySelector('span').textContent = 'Получить PLUS';
+        document.getElementById('buyPlusBtn').setAttribute('onclick', "openSheet('checkout')");
+        state.selectedPlan = '12m';
+      }
       renderPlans();
     }
 
     function renderPlans() {
       const list = document.getElementById('planList');
+      if (state.planTier === 'team') {
+        list.innerHTML = `
+          <div class="glass plan-card selected">
+            <div class="plan-top">
+              <span class="plan-name">TEAM Start · до 10 чел.</span>
+              <span class="best-pill">ПОПУЛЯРНО</span>
+            </div>
+            <div class="plan-bottom" style="padding-left:0;">
+              <div>
+                <div class="plan-price num">1 990 ₽ <span class="plan-per-month">/ мес</span></div>
+                <div class="plan-per-month">Выделенный сервер · 10 личных ключей</div>
+              </div>
+            </div>
+          </div>
+          <div class="glass plan-card">
+            <div class="plan-top"><span class="plan-name">TEAM Pro · до 25 чел.</span></div>
+            <div class="plan-bottom" style="padding-left:0;">
+              <div>
+                <div class="plan-price num">3 990 ₽ <span class="plan-per-month">/ мес</span></div>
+                <div class="plan-per-month">Выделенный сервер 1 Гбит/с · отзыв в 1 клик</div>
+              </div>
+            </div>
+          </div>
+          <div class="glass plan-card">
+            <div class="plan-top"><span class="plan-name">TEAM Custom · 25+ чел.</span></div>
+            <div class="plan-bottom" style="padding-left:0;">
+              <div>
+                <div class="plan-price">Индивидуально</div>
+                <div class="plan-per-month">Несколько выделенных локаций и приоритет CARE</div>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
       list.innerHTML = PLANS.filter((p) => p.tier === state.planTier).map((p) => {
         const selected = state.selectedPlan === p.id;
         return `
@@ -2179,6 +2253,47 @@
             <button class="btn-primary" onclick="closeSheet(); showToast('Подарочная ссылка на 1 год готова')">Подарить 12 месяцев · 999 ₽</button>
           </div>
         `;
+      } else if (type === 'family') {
+        const invLink = `https://t.me/svoboda_vpn_bot?start=fam_${state.familyToken}`;
+        const used = 1 + state.familyMembers.length;
+        box.innerHTML = `
+          <div class="sheet-handle"></div>
+          <h2 class="sheet-title">SVOBODA FAMILY (${used} из 5)</h2>
+          <p class="sheet-sub">Отправь ссылку близким или друзьям — каждый получит свой личный ключ.</p>
+          <div class="code-box">${invLink}</div>
+          <div class="grid-2" style="margin-bottom:14px;">
+            <button class="btn-primary" style="min-height:46px;font-size:14px;" onclick="copyText('${invLink}', this, 'Ссылка FAMILY скопирована')">Копировать</button>
+            <button class="btn-secondary" style="min-height:46px;" onclick="rotateFamilyLink()">Обновить ссылку</button>
+          </div>
+          <div class="stack" style="margin-bottom:12px;">
+            <div class="glass server-card">
+              <div>
+                <div class="card-title">Ты (владелец)</div>
+                <div class="card-meta">Основной аккаунт</div>
+              </div>
+              <span class="discount-tag">ADMIN</span>
+            </div>
+            ${state.familyMembers.map((m) => `
+              <div class="glass server-card">
+                <div>
+                  <div class="card-title">${m.name}</div>
+                  <div class="card-meta">${m.handle} · личный ключ активен</div>
+                </div>
+                <button class="demo-pill" style="color:var(--sunset);" onclick="kickFamilyMember(${m.id})">Исключить</button>
+              </div>
+            `).join('')}
+          </div>
+          ${used < 5 ? `<button class="btn-secondary" onclick="addDemoFamilyMember()">+ Добавить тестового участника</button>` : ''}
+        `;
+      } else if (type === 'team') {
+        box.innerHTML = `
+          <div class="sheet-handle"></div>
+          <h2 class="sheet-title">Заявка SVOBODA TEAM</h2>
+          <p class="sheet-sub">Подготовим выделенный приватный сервер и личные ключи для всей команды.</p>
+          <input class="input-field" id="teamSizeInput" type="text" placeholder="Сколько человек в команде? (например, 12)" />
+          <input class="input-field" id="teamContactInput" type="text" placeholder="Твой Telegram @username или телефон" />
+          <button class="btn-primary" onclick="submitTeamLead()">Отправить заявку</button>
+        `;
       } else if (type === 'about') {
         box.innerHTML = `
           <div class="sheet-handle"></div>
@@ -2214,6 +2329,44 @@
       renderAll();
       openSheet('devices');
       showToast('Устройство отключено');
+    }
+
+    function rotateFamilyLink() {
+      state.familyToken = Math.random().toString(16).slice(2, 14);
+      openSheet('family');
+      showToast('Ссылка-приглашение обновлена');
+    }
+
+    function kickFamilyMember(id) {
+      state.familyMembers = state.familyMembers.filter((m) => m.id !== id);
+      renderAll();
+      openSheet('family');
+      showToast('Участник исключён, его ключ отозван');
+    }
+
+    function addDemoFamilyMember() {
+      if (1 + state.familyMembers.length >= 5) return;
+      const pool = [
+        { name: 'Елена', handle: '@elena_v' },
+        { name: 'Артём', handle: '@artem_k' },
+        { name: 'Дарья', handle: '@dasha_s' }
+      ];
+      const pick = pool[state.familyMembers.length % pool.length];
+      state.familyMembers.push({ id: Date.now(), name: pick.name, handle: pick.handle });
+      renderAll();
+      openSheet('family');
+      showToast(`${pick.name} подключился к SVOBODA FAMILY`);
+    }
+
+    function submitTeamLead() {
+      const size = (document.getElementById('teamSizeInput')?.value || '').trim();
+      const contact = (document.getElementById('teamContactInput')?.value || '').trim();
+      if (!size || !contact) {
+        showToast('Укажи размер команды и контакт');
+        return;
+      }
+      closeSheet();
+      showToast('Заявка принята. Менеджер SVOBODA CARE скоро напишет');
     }
 
     function applyPromo() {
