@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: svoboda-vpn-bot
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_IDS
+        sync: false
+      - key: BRAND_NAME
+        value: SVOBODA
+      - key: SUPPORT_USERNAME
+        value: "@your_support"
+      - key: VPN_DEMO_MODE
+        value: "true"

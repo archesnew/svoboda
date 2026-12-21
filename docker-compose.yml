@@ -1,0 +1,9 @@
+services:
+  vpn-bot:
+    build: .
+    container_name: svoboda-vpn-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
