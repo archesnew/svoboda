@@ -27,6 +27,7 @@ class UserRecord:
     vpn_sub_url: str | None
     expires_at: int
     created_at: int
+    preferred_country: str = "NL"
 
     @property
     def is_active(self) -> bool:
@@ -121,6 +122,16 @@ class Database:
                 redeemed_at INTEGER NOT NULL,
                 UNIQUE(code, user_id)
             );
+
+            CREATE TABLE IF NOT EXISTS withdrawals (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                amount_rub INTEGER NOT NULL,
+                payout_details TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'pending',
+                created_at INTEGER NOT NULL,
+                FOREIGN KEY (user_id) REFERENCES users (user_id)
+            );
             """
         )
         # Safe column migrations for existing databases
@@ -131,6 +142,10 @@ class Database:
                 await self.conn.execute(
                     f"ALTER TABLE users ADD COLUMN {col} INTEGER NOT NULL DEFAULT 0"
                 )
+        if "preferred_country" not in cols:
+            await self.conn.execute(
+                "ALTER TABLE users ADD COLUMN preferred_country TEXT NOT NULL DEFAULT 'NL'"
+            )
         await self.conn.commit()
 
     @staticmethod
@@ -149,6 +164,7 @@ class Database:
             vpn_sub_url=row["vpn_sub_url"],
             expires_at=row["expires_at"],
             created_at=row["created_at"],
+            preferred_country=row["preferred_country"] if "preferred_country" in row.keys() else "NL",
         )
 
     async def get_user(self, user_id: int) -> UserRecord | None:
@@ -514,3 +530,58 @@ class Database:
         )
         await self.conn.commit()
         return int(promo["bonus_days"])
+
+    # --- Preferred country ---
+    async def set_preferred_country(self, user_id: int, country_code: str) -> None:
+        await self.conn.execute(
+            "UPDATE users SET preferred_country = ? WHERE user_id = ?",
+            (country_code.upper(), user_id),
+        )
+        await self.conn.commit()
+
+    # --- History & Withdrawals ---
+    async def get_user_payments(self, user_id: int, limit: int = 10) -> list[dict[str, Any]]:
+        cursor = await self.conn.execute(
+            """
+            SELECT * FROM payments
+            WHERE user_id = ? AND status = 'paid'
+            ORDER BY COALESCE(paid_at, created_at) DESC
+            LIMIT ?
+            """,
+            (user_id, limit),
+        )
+        return [dict(row) for row in await cursor.fetchall()]
+
+    async def get_user_referral_events(self, user_id: int, limit: int = 10) -> list[dict[str, Any]]:
+        cursor = await self.conn.execute(
+            """
+            SELECT * FROM referral_events
+            WHERE referrer_id = ?
+            ORDER BY created_at DESC
+            LIMIT ?
+            """,
+            (user_id, limit),
+        )
+        return [dict(row) for row in await cursor.fetchall()]
+
+    async def create_withdrawal(
+        self,
+        user_id: int,
+        amount_rub: int,
+        payout_details: str,
+        min_amount: int = 1000,
+    ) -> int:
+        if amount_rub < min_amount:
+            raise ValueError(f"Минимальная сумма вывода — {min_amount} ₽.")
+        ok = await self.deduct_balance(user_id, amount_rub)
+        if not ok:
+            raise ValueError("Недостаточно средств на балансе SVOBODA FRIENDS.")
+        cursor = await self.conn.execute(
+            """
+            INSERT INTO withdrawals (user_id, amount_rub, payout_details, status, created_at)
+            VALUES (?, ?, ?, 'pending', ?)
+            """,
+            (user_id, amount_rub, payout_details.strip(), utcnow_ts()),
+        )
+        await self.conn.commit()
+        return int(cursor.lastrowid)

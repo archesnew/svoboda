@@ -13,27 +13,12 @@ from aiogram.types import MenuButtonWebApp, WebAppInfo
 
 from bot.config import load_settings
 from bot.database.db import Database
-from bot.handlers import admin, payments, promo, referral, start, subscription
+from bot.handlers import admin, payments, profile, promo, referral, start, subscription
 from bot.services.payments import CryptoBotClient, FileStoragerPayClient
 from bot.services.scheduler import expiry_reminder_loop, pending_payments_loop
 from bot.services.subscription import SubscriptionService
 from bot.services.vpn_panel import create_vpn_panel
-
-
-async def _start_health_server(port: int) -> web.AppRunner:
-    app = web.Application()
-
-    async def handle_health(_request: web.Request) -> web.Response:
-        return web.Response(text="OK")
-
-    app.router.add_get("/", handle_health)
-    app.router.add_get("/health", handle_health)
-    runner = web.AppRunner(app)
-    await runner.setup()
-    site = web.TCPSite(runner, "0.0.0.0", port)
-    await site.start()
-    logging.info("Healthcheck HTTP server listening on 0.0.0.0:%s", port)
-    return runner
+from bot.services.webapp_api import start_webapp_server
 
 
 async def main() -> None:
@@ -66,6 +51,7 @@ async def main() -> None:
     dp.include_router(admin.router)
     dp.include_router(start.router)
     dp.include_router(promo.router)
+    dp.include_router(profile.router)
     dp.include_router(subscription.router)
     dp.include_router(payments.router)
     dp.include_router(referral.router)
@@ -73,7 +59,12 @@ async def main() -> None:
     health_runner: web.AppRunner | None = None
     port_raw = os.getenv("PORT", "").strip()
     if port_raw.isdigit():
-        health_runner = await _start_health_server(int(port_raw))
+        health_runner = await start_webapp_server(
+            port=int(port_raw),
+            db=db,
+            sub_service=sub_service,
+            settings=settings,
+        )
 
     if settings.webapp_url.strip():
         try:

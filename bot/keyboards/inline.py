@@ -5,6 +5,14 @@ from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 from bot.config import Plan, Settings
 from bot.database.db import UserRecord
 
+COUNTRIES: dict[str, dict[str, str]] = {
+    "NL": {"name": "Нидерланды", "city": "Амстердам", "ping": "34 мс"},
+    "DE": {"name": "Германия", "city": "Франкфурт", "ping": "39 мс"},
+    "FI": {"name": "Финляндия", "city": "Хельсинки", "ping": "28 мс"},
+    "US": {"name": "США", "city": "Нью-Йорк", "ping": "112 мс"},
+    "JP": {"name": "Япония", "city": "Токио", "ping": "148 мс"},
+}
+
 
 def main_menu_kb(user: UserRecord, settings: Settings) -> InlineKeyboardMarkup:
     rows: list[list[InlineKeyboardButton]] = []
@@ -23,12 +31,13 @@ def main_menu_kb(user: UserRecord, settings: Settings) -> InlineKeyboardMarkup:
         rows.append(
             [
                 InlineKeyboardButton(
-                    text=f"🎁 Попробовать бесплатно ({settings.trial_days} дней)",
+                    text=f"Попробовать бесплатно ({settings.trial_days} дней)",
                     callback_data="trial:activate",
                 )
             ]
         )
 
+    country = COUNTRIES.get(user.preferred_country, COUNTRIES["NL"])
     rows.append(
         [
             InlineKeyboardButton(text="Настроить VPN", callback_data="sub:my"),
@@ -37,27 +46,69 @@ def main_menu_kb(user: UserRecord, settings: Settings) -> InlineKeyboardMarkup:
     )
     rows.append(
         [
+            InlineKeyboardButton(text=f"Локация: {country['name']}", callback_data="country:menu"),
             InlineKeyboardButton(
-                text=f"Друзья (+{settings.referral_bonus_days} дн. и {settings.referral_percent}%)",
+                text=f"Друзья (+{settings.referral_bonus_days} дн.)",
                 callback_data="ref:menu",
-            )
+            ),
         ]
     )
     rows.append(
         [
-            InlineKeyboardButton(text="📲 Инструкция", callback_data="sub:guide"),
-            InlineKeyboardButton(text="🎟 Промокод", callback_data="promo:enter"),
+            InlineKeyboardButton(text="Профиль", callback_data="profile:menu"),
+            InlineKeyboardButton(text="Промокод", callback_data="promo:enter"),
         ]
     )
     rows.append(
         [
+            InlineKeyboardButton(text="Инструкция", callback_data="sub:guide"),
             InlineKeyboardButton(
-                text="💬 Поддержка",
+                text="Поддержка",
                 url=f"https://t.me/{settings.support_username.lstrip('@')}",
             ),
         ]
     )
     return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def countries_kb(current_code: str) -> InlineKeyboardMarkup:
+    rows: list[list[InlineKeyboardButton]] = []
+    for code, info in COUNTRIES.items():
+        prefix = "● " if code == current_code else "○ "
+        rows.append(
+            [
+                InlineKeyboardButton(
+                    text=f"{prefix}{info['name']} · {info['city']} ({info['ping']})",
+                    callback_data=f"country:set:{code}",
+                )
+            ]
+        )
+    rows.append([InlineKeyboardButton(text="◀️ В главное меню", callback_data="menu:home")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def profile_kb(settings: Settings) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(text="Устройства", callback_data="profile:devices"),
+                InlineKeyboardButton(text="История оплат", callback_data="profile:payments"),
+            ],
+            [
+                InlineKeyboardButton(text="Промокод", callback_data="promo:enter"),
+                InlineKeyboardButton(text="Подарить подписку", callback_data="profile:gift"),
+            ],
+            [
+                InlineKeyboardButton(text="Инструкции", callback_data="sub:guide"),
+                InlineKeyboardButton(
+                    text="Поддержка",
+                    url=f"https://t.me/{settings.support_username.lstrip('@')}",
+                ),
+            ],
+            [InlineKeyboardButton(text="О сервисе", callback_data="profile:about")],
+            [InlineKeyboardButton(text="◀️ В главное меню", callback_data="menu:home")],
+        ]
+    )
 
 
 def back_to_menu_kb() -> InlineKeyboardMarkup:
@@ -122,9 +173,22 @@ def expiry_reminder_kb() -> InlineKeyboardMarkup:
     )
 
 
-def plans_kb(settings: Settings) -> InlineKeyboardMarkup:
-    rows: list[list[InlineKeyboardButton]] = []
+def plans_kb(settings: Settings, tier: str = "plus") -> InlineKeyboardMarkup:
+    rows: list[list[InlineKeyboardButton]] = [
+        [
+            InlineKeyboardButton(
+                text=("● PLUS (до 3 устр.)" if tier == "plus" else "○ PLUS (до 3 устр.)"),
+                callback_data="plans:tier:plus",
+            ),
+            InlineKeyboardButton(
+                text=("● FAMILY (до 10 устр.)" if tier == "family" else "○ FAMILY (до 10 устр.)"),
+                callback_data="plans:tier:family",
+            ),
+        ]
+    ]
     for plan in settings.plans.values():
+        if plan.tier != tier:
+            continue
         rows.append(
             [
                 InlineKeyboardButton(
@@ -133,6 +197,7 @@ def plans_kb(settings: Settings) -> InlineKeyboardMarkup:
                 )
             ]
         )
+    rows.append([InlineKeyboardButton(text="Ввести промокод", callback_data="promo:enter")])
     rows.append([InlineKeyboardButton(text="◀️ В главное меню", callback_data="menu:home")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
@@ -201,13 +266,17 @@ def referral_kb(ref_link: str, balance_rub: int, brand_name: str = "SVOBODA") ->
     share_text = f"Делюсь свободой — попробуй {brand_name} VPN, первые 14 дней бесплатно:"
     share_url = f"https://t.me/share/url?url={ref_link}&text={share_text}"
     rows = [
-        [InlineKeyboardButton(text="📤 Поделиться ссылкой", url=share_url)],
+        [InlineKeyboardButton(text="Пригласить друзей ↗", url=share_url)],
+        [
+            InlineKeyboardButton(text="Вывести", callback_data="ref:withdraw"),
+            InlineKeyboardButton(text="История", callback_data="ref:history"),
+        ],
     ]
     if balance_rub > 0:
         rows.append(
             [
                 InlineKeyboardButton(
-                    text=f"💳 Потратить баланс ({balance_rub} ₽) на VPN",
+                    text=f"Продлить с баланса ({balance_rub} ₽)",
                     callback_data="plans:list",
                 )
             ]

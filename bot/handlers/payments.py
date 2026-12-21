@@ -21,17 +21,47 @@ from bot.services.subscription import SubscriptionService
 router = Router(name="payments")
 
 
+def _plans_text(settings: Settings, tier: str) -> str:
+    if tier == "family":
+        return (
+            f"<b>{settings.brand_name} FAMILY</b>\n"
+            "<i>Один доступ для семьи и всех устройств дома.</i>\n\n"
+            f"• До <b>{settings.family_limit_ip} устройств</b> одновременно\n"
+            "• Все доступные страны без ограничений по трафику\n"
+            "• Оставшиеся дни сохранятся при продлении\n\n"
+            "Выбери удобный срок подписки:"
+        )
+    return (
+        f"<b>{settings.brand_name} PLUS</b>\n"
+        "<i>Оставайся на связи.</i>\n\n"
+        f"• До <b>{settings.xui_limit_ip or 3} устройств</b> одновременно\n"
+        "• Все доступные страны без ограничений по трафику\n"
+        "• Оставшиеся дни сохранятся при продлении\n\n"
+        "Выбери удобный срок подписки:"
+    )
+
+
 @router.callback_query(F.data == "plans:list")
 async def cb_plans(callback: CallbackQuery, settings: Settings) -> None:
     if not callback.message:
         return
     await callback.message.edit_text(
-        "💳 <b>Выберите тариф</b>\n\n"
-        "• Безлимитный трафик и высокая скорость\n"
-        "• Протокол <b>VLESS + Reality</b> (устойчив к блокировкам)\n"
-        f"• До <b>{settings.xui_limit_ip or '∞'}</b> устройств одновременно\n\n"
-        "Выберите срок подписки:",
-        reply_markup=plans_kb(settings),
+        _plans_text(settings, "plus"),
+        reply_markup=plans_kb(settings, tier="plus"),
+    )
+    await callback.answer()
+
+
+@router.callback_query(F.data.startswith("plans:tier:"))
+async def cb_plans_tier(callback: CallbackQuery, settings: Settings) -> None:
+    if not callback.message or not callback.data:
+        return
+    tier = callback.data.split(":")[-1]
+    if tier not in ("plus", "family"):
+        tier = "plus"
+    await callback.message.edit_text(
+        _plans_text(settings, tier),
+        reply_markup=plans_kb(settings, tier=tier),
     )
     await callback.answer()
 

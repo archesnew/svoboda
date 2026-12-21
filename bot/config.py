@@ -12,6 +12,8 @@ class Plan:
     days: int
     price_rub: int
     price_stars: int
+    tier: str = "plus"
+    limit_ip: int = 3
 
 
 class Settings(BaseSettings):
@@ -44,7 +46,7 @@ class Settings(BaseSettings):
     referral_bonus_days: int = Field(default=10)
     referral_percent: int = Field(default=15)
 
-    # Plans (SVOBODA PLUS)
+    # Plans (SVOBODA PLUS — up to 3 devices)
     plan_1m_rub: int = Field(default=149)
     plan_1m_stars: int = Field(default=85)
     plan_3m_rub: int = Field(default=349)
@@ -53,6 +55,17 @@ class Settings(BaseSettings):
     plan_6m_stars: int = Field(default=330)
     plan_12m_rub: int = Field(default=999)
     plan_12m_stars: int = Field(default=550)
+
+    # Plans (SVOBODA FAMILY — up to 10 devices)
+    family_limit_ip: int = Field(default=10)
+    family_1m_rub: int = Field(default=299)
+    family_1m_stars: int = Field(default=165)
+    family_3m_rub: int = Field(default=749)
+    family_3m_stars: int = Field(default=415)
+    family_6m_rub: int = Field(default=1290)
+    family_6m_stars: int = Field(default=715)
+    family_12m_rub: int = Field(default=2190)
+    family_12m_stars: int = Field(default=1215)
 
     # Payments
     cryptobot_token: str = Field(default="")
@@ -76,11 +89,17 @@ class Settings(BaseSettings):
 
     @property
     def plans(self) -> dict[str, Plan]:
+        plus_ip = self.xui_limit_ip or 3
+        fam_ip = self.family_limit_ip or 10
         return {
-            "1m": Plan("1m", "1 месяц", 30, self.plan_1m_rub, self.plan_1m_stars),
-            "3m": Plan("3m", "3 месяца", 90, self.plan_3m_rub, self.plan_3m_stars),
-            "6m": Plan("6m", "6 месяцев", 180, self.plan_6m_rub, self.plan_6m_stars),
-            "12m": Plan("12m", "1 год", 365, self.plan_12m_rub, self.plan_12m_stars),
+            "1m": Plan("1m", "1 месяц", 30, self.plan_1m_rub, self.plan_1m_stars, "plus", plus_ip),
+            "3m": Plan("3m", "3 месяца", 90, self.plan_3m_rub, self.plan_3m_stars, "plus", plus_ip),
+            "6m": Plan("6m", "6 месяцев", 180, self.plan_6m_rub, self.plan_6m_stars, "plus", plus_ip),
+            "12m": Plan("12m", "1 год", 365, self.plan_12m_rub, self.plan_12m_stars, "plus", plus_ip),
+            "family_1m": Plan("family_1m", "FAMILY · 1 месяц", 30, self.family_1m_rub, self.family_1m_stars, "family", fam_ip),
+            "family_3m": Plan("family_3m", "FAMILY · 3 месяца", 90, self.family_3m_rub, self.family_3m_stars, "family", fam_ip),
+            "family_6m": Plan("family_6m", "FAMILY · 6 месяцев", 180, self.family_6m_rub, self.family_6m_stars, "family", fam_ip),
+            "family_12m": Plan("family_12m", "FAMILY · 1 год", 365, self.family_12m_rub, self.family_12m_stars, "family", fam_ip),
         }
 
     @property

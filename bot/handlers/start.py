@@ -9,7 +9,7 @@ from aiogram.types import CallbackQuery, Message
 
 from bot.config import Settings
 from bot.database.db import Database, UserRecord
-from bot.keyboards.inline import main_menu_kb
+from bot.keyboards.inline import COUNTRIES, main_menu_kb
 
 router = Router(name="start")
 
@@ -23,10 +23,12 @@ def format_home_text(user: UserRecord, settings: Settings) -> str:
     else:
         status_line = "○ <b>Подписка не активна</b>"
 
+    country = COUNTRIES.get(user.preferred_country, COUNTRIES["NL"])
     return (
         f"<b>{settings.brand_name}</b>{demo_badge}\n"
         f"<i>Интернет — твоё пространство.</i>\n\n"
         f"{status_line}\n"
+        f"Локация: <b>{country['name']} ({country['city']})</b>\n"
         f"Баланс FRIENDS: <b>{user.balance_rub} ₽</b>\n\n"
         f"Выбери действие ниже:"
     )

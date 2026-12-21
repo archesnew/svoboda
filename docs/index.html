@@ -716,6 +716,43 @@
       margin-bottom: 14px;
     }
 
+    .tier-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 16px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      margin-bottom: 14px;
+    }
+
+    .tier-btn {
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-family: 'Manrope', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-mist);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: background 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .tier-btn span {
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.78;
+    }
+
+    .tier-btn.active {
+      background: rgba(56, 123, 255, 0.24);
+      color: var(--text-cloud);
+      box-shadow: inset 0 0 0 1px rgba(131, 201, 255, 0.35);
+    }
+
     .plan-card {
       position: relative;
       width: 100%;
@@ -1435,15 +1472,26 @@
           </div>
         </section>
 
-        <!-- 4. TARIFFS (SVOBODA PLUS) -->
+        <!-- 4. TARIFFS (SVOBODA PLUS & FAMILY) -->
         <section class="screen" id="screen-tariffs">
           <div class="brand-lockup" style="margin-bottom:14px;">
             <div id="plusLogo" style="width:24px;height:24px;"></div>
             <span class="brand-wordmark" style="font-size:14px;">SVOBODA</span>
-            <span class="brand-plus-sup">PLUS</span>
+            <span class="brand-plus-sup" id="tariffsTierBadge">PLUS</span>
           </div>
-          <h1 class="page-title">Оставайся<br />на связи.</h1>
-          <p class="page-sub">Выбери удобный срок подписки</p>
+          <h1 class="page-title" id="tariffsTitle">Оставайся<br />на связи.</h1>
+          <p class="page-sub" id="tariffsSub">Выбери удобный срок подписки</p>
+
+          <div class="tier-switch" role="tablist" aria-label="Тип подписки">
+            <button class="tier-btn active" id="tierPlusBtn" onclick="setPlanTier('plus')">
+              SVOBODA PLUS
+              <span>До 3 устройств</span>
+            </button>
+            <button class="tier-btn" id="tierFamilyBtn" onclick="setPlanTier('family')">
+              SVOBODA FAMILY
+              <span>До 10 устройств</span>
+            </button>
+          </div>
 
           <div class="plan-list" id="planList"></div>
 
@@ -1682,10 +1730,14 @@
 
     // === App State ===
     const PLANS = [
-      { id: '12m', title: '12 месяцев', days: 365, price: 999, stars: 550, perMonth: 'Всего 83 ₽ в месяц', discount: '−44%', best: true },
-      { id: '6m', title: '6 месяцев', days: 180, price: 599, stars: 330, perMonth: '100 ₽/мес', discount: '−33%', best: false },
-      { id: '3m', title: '3 месяца', days: 90, price: 349, stars: 195, perMonth: '116 ₽/мес', discount: '−22%', best: false },
-      { id: '1m', title: '1 месяц', days: 30, price: 149, stars: 85, perMonth: '149 ₽/мес', discount: '', best: false }
+      { id: '12m', tier: 'plus', limitIp: 3, title: '12 месяцев', days: 365, price: 999, stars: 550, perMonth: 'Всего 83 ₽ в месяц', discount: '−44%', best: true },
+      { id: '6m', tier: 'plus', limitIp: 3, title: '6 месяцев', days: 180, price: 599, stars: 330, perMonth: '100 ₽/мес', discount: '−33%', best: false },
+      { id: '3m', tier: 'plus', limitIp: 3, title: '3 месяца', days: 90, price: 349, stars: 195, perMonth: '116 ₽/мес', discount: '−22%', best: false },
+      { id: '1m', tier: 'plus', limitIp: 3, title: '1 месяц', days: 30, price: 149, stars: 85, perMonth: '149 ₽/мес', discount: '', best: false },
+      { id: 'family_12m', tier: 'family', limitIp: 10, title: '12 месяцев · FAMILY', days: 365, price: 2190, stars: 1215, perMonth: 'Всего 183 ₽ в месяц · до 10 устройств', discount: '−39%', best: true },
+      { id: 'family_6m', tier: 'family', limitIp: 10, title: '6 месяцев · FAMILY', days: 180, price: 1290, stars: 715, perMonth: '215 ₽/мес · до 10 устройств', discount: '−28%', best: false },
+      { id: 'family_3m', tier: 'family', limitIp: 10, title: '3 месяца · FAMILY', days: 90, price: 749, stars: 415, perMonth: '250 ₽/мес · до 10 устройств', discount: '−17%', best: false },
+      { id: 'family_1m', tier: 'family', limitIp: 10, title: '1 месяц · FAMILY', days: 30, price: 299, stars: 165, perMonth: '299 ₽/мес · до 10 устройств', discount: '', best: false }
     ];
 
     const COUNTRIES = [
@@ -1699,8 +1751,13 @@
     let state = {
       mode: 'regular',
       horizonState: 'plus', // new | trial | plus | expiring | expired
+      planTier: 'plus',
+      activeTier: 'plus',
+      deviceLimit: 3,
       selectedPlan: '12m',
       country: COUNTRIES[0],
+      subUrl: 'https://sub.svoboda.app/s/svbd_9f83a2c41e7b',
+      apiOnline: false,
       days: 47,
       balance: 1284.50,
       pendingBalance: 248.75,
@@ -1870,8 +1927,12 @@
       document.getElementById('homeCountryCode').textContent = state.country.code;
       document.getElementById('homeCountryName').textContent = state.country.name;
       document.getElementById('homeCountryCity').textContent = `${state.country.city} · ${state.country.ping}`;
-      document.getElementById('homeDevicesCount').textContent = `${state.devices.length} из 3`;
-      document.getElementById('profileDevices').textContent = `${state.devices.length}/3`;
+      document.getElementById('homeDevicesCount').textContent = `${state.devices.length} из ${state.deviceLimit}`;
+      document.getElementById('profileDevices').textContent = `${state.devices.length}/${state.deviceLimit}`;
+      if (state.activeTier === 'family' && state.horizonState === 'plus') {
+        tierBadge.textContent = 'FAMILY';
+        daysSub.textContent = `SVOBODA FAMILY · до ${state.deviceLimit} устройств`;
+      }
 
       // Friends
       document.getElementById('friendsBalance').textContent = formatRub(state.balance);
@@ -1891,9 +1952,27 @@
       renderPlans();
     }
 
+    function setPlanTier(tier) {
+      haptic('light');
+      state.planTier = tier;
+      document.getElementById('tierPlusBtn').classList.toggle('active', tier === 'plus');
+      document.getElementById('tierFamilyBtn').classList.toggle('active', tier === 'family');
+      document.getElementById('tariffsTierBadge').textContent = tier === 'family' ? 'FAMILY' : 'PLUS';
+      document.getElementById('tariffsTitle').innerHTML = tier === 'family'
+        ? 'Свобода для<br />всей семьи.'
+        : 'Оставайся<br />на связи.';
+      document.getElementById('tariffsSub').textContent = tier === 'family'
+        ? 'До 10 устройств на один аккаунт — для близких и дома'
+        : 'Выбери удобный срок подписки';
+      document.getElementById('buyPlusBtn').querySelector('span').textContent =
+        tier === 'family' ? 'Получить FAMILY' : 'Получить PLUS';
+      state.selectedPlan = tier === 'family' ? 'family_12m' : '12m';
+      renderPlans();
+    }
+
     function renderPlans() {
       const list = document.getElementById('planList');
-      list.innerHTML = PLANS.map((p) => {
+      list.innerHTML = PLANS.filter((p) => p.tier === state.planTier).map((p) => {
         const selected = state.selectedPlan === p.id;
         return `
           <button class="plan-card pressable ${selected ? 'selected' : ''}" onclick="selectPlan('${p.id}')">
@@ -1906,7 +1985,7 @@
             </div>
             <div class="plan-bottom">
               <div>
-                <div class="plan-price num">${p.price} ₽</div>
+                <div class="plan-price num">${p.price.toLocaleString('ru-RU')} ₽</div>
                 <div class="plan-per-month num">${p.perMonth}</div>
               </div>
               ${p.best ? '<span class="best-pill">ВЫГОДНО</span>' : ''}
@@ -2169,12 +2248,14 @@
         state.balance = Math.max(0, state.balance - plan.price);
       }
       state.days += plan.days;
+      state.activeTier = plan.tier;
+      state.deviceLimit = plan.limitIp;
       state.horizonState = 'plus';
       document.getElementById('horizonMoodSelect').value = 'plus';
       state.payments.unshift({
         date: 'Сегодня',
-        title: `SVOBODA PLUS · ${plan.title} (${method})`,
-        amount: `${plan.price} ₽`
+        title: `SVOBODA ${plan.tier.toUpperCase()} · ${plan.title} (${method})`,
+        amount: `${plan.price.toLocaleString('ru-RU')} ₽`
       });
       renderAll();
       closeSheet();
@@ -2402,9 +2483,53 @@
       }
     }
 
+    // === Unified Backend Sync (when served from SVOBODA bot server) ===
+    async function apiCall(path, options = {}) {
+      const initData = window.Telegram?.WebApp?.initData || '';
+      if (!initData) return null;
+      const resp = await fetch(path, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Telegram-Init-Data': initData,
+          ...(options.headers || {})
+        }
+      });
+      if (!resp.ok) return null;
+      return resp.json();
+    }
+
+    async function syncFromBackend() {
+      try {
+        const data = await apiCall('/api/me');
+        if (!data || !data.user) return;
+        state.apiOnline = true;
+        state.days = data.user.days_left;
+        state.balance = data.user.balance_rub;
+        state.subUrl = data.user.vpn_sub_url || state.subUrl;
+        state.country = COUNTRIES.find((c) => c.code === data.user.preferred_country) || COUNTRIES[0];
+        state.invited = data.stats?.invited ?? 0;
+        state.bought = data.stats?.activated ?? 0;
+        state.bonusDays = data.stats?.bonus_days ?? 0;
+        state.totalEarned = data.stats?.total_earned_rub ?? 0;
+        if (!data.user.is_active && !data.user.trial_used) {
+          state.horizonState = 'new';
+          showScreen('welcome', false);
+        } else if (!data.user.is_active) {
+          state.horizonState = 'expired';
+        } else if (data.user.days_left <= 3) {
+          state.horizonState = 'expiring';
+        } else {
+          state.horizonState = 'plus';
+        }
+        renderAll();
+      } catch (_) {}
+    }
+
     // Init
     initTelegramWebApp();
     renderAll();
+    syncFromBackend();
     initHorizonCanvas('homeCanvas');
     initHorizonCanvas('welcomeCanvas', 'new');
   </script>
