@@ -15,3 +15,5 @@ services:
         value: "@svoboda_care"
       - key: VPN_DEMO_MODE
         value: "true"
+      - key: WEBAPP_URL
+        value: "https://archesnew.github.io/svoboda/"

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#080B10" />
   <title>SVOBODA VPN — Интернет — твоё пространство.</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -1277,7 +1278,7 @@
 
     <!-- Telegram Mini App Frame -->
     <main class="app-shell">
-      <div class="tg-bar">
+      <div class="tg-bar" id="fakeTgBar">
         <button class="tg-bar-btn" onclick="showToast('В Telegram эта кнопка закрывает Mini App')">Закрыть</button>
         <span class="tg-bar-title">SVOBODA VPN</span>
         <button class="tg-bar-btn" onclick="openSheet('about')">•••</button>
@@ -2369,7 +2370,40 @@
       draw();
     }
 
+    // === Telegram WebApp Integration ===
+    function initTelegramWebApp() {
+      const tg = window.Telegram?.WebApp;
+      if (!tg || !tg.initData) return;
+
+      tg.ready();
+      tg.expand();
+      try {
+        tg.setHeaderColor('#080B10');
+        tg.setBackgroundColor('#080B10');
+      } catch (_) {}
+
+      // Hide fake browser top bar inside real Telegram Mini App
+      const fakeBar = document.getElementById('fakeTgBar');
+      if (fakeBar) fakeBar.style.display = 'none';
+
+      // Populate real Telegram user profile
+      const u = tg.initDataUnsafe?.user;
+      if (u) {
+        const name = [u.first_name, u.last_name].filter(Boolean).join(' ') || 'Пользователь';
+        const handle = u.username ? `@${u.username}` : 'Telegram';
+        document.getElementById('profileName').textContent = name;
+        document.getElementById('profileHandle').textContent = handle;
+        document.getElementById('profileAvatar').textContent = name.charAt(0).toUpperCase();
+        const idChip = document.querySelector('.id-chip');
+        if (idChip) {
+          idChip.querySelector('span').textContent = `ID: ${u.id}`;
+          idChip.setAttribute('onclick', `copyText('${u.id}', this, 'ID скопирован')`);
+        }
+      }
+    }
+
     // Init
+    initTelegramWebApp();
     renderAll();
     initHorizonCanvas('homeCanvas');
     initHorizonCanvas('welcomeCanvas', 'new');

@@ -9,6 +9,7 @@ from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.enums import ParseMode
+from aiogram.types import MenuButtonWebApp, WebAppInfo
 
 from bot.config import load_settings
 from bot.database.db import Database
@@ -73,6 +74,17 @@ async def main() -> None:
     port_raw = os.getenv("PORT", "").strip()
     if port_raw.isdigit():
         health_runner = await _start_health_server(int(port_raw))
+
+    if settings.webapp_url.strip():
+        try:
+            await bot.set_chat_menu_button(
+                menu_button=MenuButtonWebApp(
+                    text="SVOBODA",
+                    web_app=WebAppInfo(url=settings.webapp_url.strip()),
+                )
+            )
+        except Exception as exc:
+            logging.warning("Failed to set chat menu button: %s", exc)
 
     logging.info(
         "Starting %s bot (demo_mode=%s)...",

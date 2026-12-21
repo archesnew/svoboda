@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     # Telegram
     bot_token: str = Field(default="")
     bot_proxy: str = Field(default="")
+    webapp_url: str = Field(default="")
     admin_ids_raw: str = Field(default="", alias="ADMIN_IDS")
     brand_name: str = Field(default="SVOBODA")
     support_username: str = Field(default="@svoboda_care")

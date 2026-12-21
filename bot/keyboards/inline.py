@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 
 from bot.config import Plan, Settings
 from bot.database.db import UserRecord
@@ -8,6 +8,16 @@ from bot.database.db import UserRecord
 
 def main_menu_kb(user: UserRecord, settings: Settings) -> InlineKeyboardMarkup:
     rows: list[list[InlineKeyboardButton]] = []
+
+    if settings.webapp_url.strip():
+        rows.append(
+            [
+                InlineKeyboardButton(
+                    text="Открыть SVOBODA",
+                    web_app=WebAppInfo(url=settings.webapp_url.strip()),
+                )
+            ]
+        )
 
     if not user.trial_used:
         rows.append(
